@@ -87,7 +87,7 @@
     <div class="card gold-glow">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
         <div class="title" id="t_mainTitle" style="margin:0;">✨ Таро Уэйта (78 Карт)</div>
-        <span id="dailyQuotaBadge" style="font-size:11px;background:rgba(16,185,129,.18);color:var(--green);padding:3px 8px;border-radius:8px;font-weight:800;">3 / 3</span>
+        <span id="dailyQuotaBadge" style="font-size:11px;background:rgba(16,185,129,.18);color:var(--green);padding:3px 8px;border-radius:8px;font-weight:800;">5 / 5</span>
       </div>
       <div class="sub" id="t_mainSub">Выберите сферу жизни и вытяните карту судьбы.</div>
       <div class="grid2">
@@ -275,8 +275,8 @@
         b.style.color = "var(--gold)";
         b.style.background = "rgba(251,191,36,.18)";
       } else {
-        const rem = Math.max(0, 3 - getDailyUsage().used);
-        b.textContent = `${rem} / 3`;
+        const rem = Math.max(0, 5 - getDailyUsage().used);
+        b.textContent = `${rem} / 5`;
       }
     }
 
@@ -309,7 +309,7 @@
     function startShuffle() {
       const vip = isVipOrAdmin();
       const q = getDailyUsage();
-      if (!vip && (spread === 3 || q.used >= 3)) {
+      if (!vip && (spread === 3 || q.used >= 5)) {
         switchView("vipView");
         return;
       }
