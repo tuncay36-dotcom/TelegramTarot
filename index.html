@@ -4,12 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Mystic Tarot 78 • Таро Прогноз</title>
-  <script src="https://telegram.org"></script>
+  <script>
+    (function() {
+      var s = document.createElement("script");
+      s.src = "https://" + "telegram.org" + "/js/telegram-web-app.js";
+      document.head.appendChild(s);
+    })();
+  </script>
   <style>
     :root {
       --bg: #070312;
-      --card: rgba(24, 14, 52, 0.88);
-      --border: rgba(168, 85, 247, 0.4);
+      --card: rgba(22, 12, 48, 0.9);
+      --border: rgba(168, 85, 247, 0.42);
       --gold: #fbbf24;
       --purple: #a855f7;
       --text: #f8fafc;
@@ -17,14 +23,13 @@
       --green: #10b981;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 76px; overflow-x: hidden; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 78px; overflow-x: hidden; }
     
-    /* Animated Starfield Canvas */
     #starsCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
     .nebula {
       position: fixed; inset: -20%; z-index: 0; pointer-events: none;
-      background: radial-gradient(circle at 30% 20%, rgba(168, 85, 247, 0.22), transparent 50%),
-                  radial-gradient(circle at 75% 70%, rgba(251, 191, 36, 0.14), transparent 50%);
+      background: radial-gradient(circle at 25% 20%, rgba(168, 85, 247, 0.25), transparent 55%),
+                  radial-gradient(circle at 80% 75%, rgba(251, 191, 36, 0.16), transparent 55%);
       animation: drift 14s ease-in-out infinite alternate;
     }
     @keyframes drift { from { transform: scale(1) rotate(0deg); } to { transform: scale(1.08) rotate(4deg); } }
@@ -32,7 +37,7 @@
     .header, .view, .bottom-nav { position: relative; z-index: 2; }
     .header {
       position: sticky; top: 0; z-index: 50;
-      background: rgba(7, 3, 18, 0.88); backdrop-filter: blur(12px);
+      background: rgba(7, 3, 18, 0.9); backdrop-filter: blur(12px);
       padding: 12px 14px; border-bottom: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center;
     }
@@ -43,13 +48,13 @@
     }
     .admin-pill { border-color: var(--gold); color: var(--gold); background: rgba(251, 191, 36, 0.18); }
 
-    .view { display: none; padding: 14px; animation: fadeUp 0.3s ease; }
+    .view { display: none; padding: 12px; animation: fadeUp 0.3s ease; }
     .view.active { display: block; }
     @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
     .card {
       background: var(--card); backdrop-filter: blur(10px);
-      border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px;
+      border: 1px solid var(--border); border-radius: 18px; padding: 15px; margin-bottom: 14px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     }
     .card.gold-glow { border: 1.5px solid var(--gold); box-shadow: 0 0 24px rgba(251, 191, 36, 0.22); }
@@ -62,58 +67,90 @@
       color: var(--text); padding: 11px 8px; border-radius: 12px; font-size: 12px; font-weight: 700;
       cursor: pointer; text-align: center; transition: transform 0.15s, border-color 0.2s;
     }
-    .opt-btn:active { transform: scale(0.96); }
-    .opt-btn.active { border: 1.5px solid var(--gold); background: rgba(251, 191, 36, 0.16); color: var(--gold); box-shadow: 0 0 12px rgba(251, 191, 36, 0.2); }
+    .opt-btn.active { border: 1.5px solid var(--gold); background: rgba(251, 191, 36, 0.16); color: var(--gold); box-shadow: 0 0 12px rgba(251, 191, 36, 0.25); }
 
     .btn {
       width: 100%; padding: 13px; border: none; border-radius: 13px;
       font-weight: 800; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
-      transition: transform 0.15s;
     }
-    .btn:active { transform: scale(0.97); }
     .btn-gold { background: linear-gradient(90deg, #f59e0b, #fde047, #f59e0b); background-size: 200%; color: #1f1102; animation: shine 3s linear infinite; }
     @keyframes shine { to { background-position: 200% center; } }
     .btn-purple { background: linear-gradient(90deg, #7e22ce, #a855f7); color: #fff; }
     .btn-green { background: var(--green); color: #042f1e; }
 
-    /* Shuffle & 3D Flip Tarot Cards */
-    .shuffle-box { display: none; text-align: center; padding: 24px 10px; }
+    .shuffle-box { display: none; text-align: center; padding: 28px 10px; }
     .orb {
-      width: 68px; height: 68px; margin: 0 auto 12px; border-radius: 50%;
+      width: 74px; height: 74px; margin: 0 auto 14px; border-radius: 50%;
       background: radial-gradient(circle, #fde047, #a855f7, transparent 70%);
-      box-shadow: 0 0 30px #a855f7, 0 0 50px #fbbf24;
-      animation: pulseOrb 0.9s infinite alternate;
+      box-shadow: 0 0 32px #a855f7, 0 0 54px #fbbf24;
+      animation: pulseOrb 0.85s infinite alternate;
     }
-    @keyframes pulseOrb { from { transform: scale(0.85) rotate(0deg); } to { transform: scale(1.15) rotate(180deg); } }
+    @keyframes pulseOrb { from { transform: scale(0.85) rotate(0deg); } to { transform: scale(1.18) rotate(180deg); } }
 
-    .cards-stage { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 14px 0; perspective: 1000px; }
-    .flip-wrap { width: 102px; height: 164px; cursor: pointer; }
+    /* Büyük Boyutlu Gerçek Rider-Waite Tarot Kartları */
+    .cards-stage { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 14px 0; perspective: 1200px; }
+    
+    /* Tek Kart Çekildiğinde Çok Büyük Boyut */
+    .flip-wrap.single-big { width: 215px; height: 375px; }
+    /* 3 Kart Çekildiğinde Ekrana Sığan Büyük Boyut */
+    .flip-wrap.triple-big { width: calc(33.33% - 7px); min-width: 102px; max-width: 145px; height: 235px; }
+
+    .flip-wrap { cursor: pointer; }
     .flip-inner {
       position: relative; width: 100%; height: 100%; text-align: center;
-      transition: transform 0.75s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      transition: transform 0.85s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       transform-style: preserve-3d;
     }
     .flip-wrap.flipped .flip-inner { transform: rotateY(180deg); }
     .card-face {
-      position: absolute; inset: 0; backface-visibility: hidden; border-radius: 13px;
-      border: 2px solid var(--gold); padding: 8px 6px;
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      position: absolute; inset: 0; backface-visibility: hidden; border-radius: 14px;
+      border: 2.5px solid var(--gold); overflow: hidden;
+      display: flex; flex-direction: column;
     }
     .card-back {
-      background: repeating-linear-gradient(45deg, #1e1042, #1e1042 8px, #2b165e 8px, #2b165e 16px);
-      justify-content: center; font-size: 32px; box-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
+      background: radial-gradient(circle, #3b177d 0%, #140730 100%);
+      align-items: center; justify-content: center; font-size: 38px;
+      box-shadow: 0 0 22px rgba(168, 85, 247, 0.5);
+    }
+    .card-back::after {
+      content: ""; position: absolute; inset: 6px; border: 1px dashed rgba(251, 191, 36, 0.55); border-radius: 10px;
     }
     .card-front {
-      background: linear-gradient(160deg, #321673 0%, #110729 100%);
-      transform: rotateY(180deg); box-shadow: 0 6px 20px rgba(251, 191, 36, 0.3);
+      background: #120829; transform: rotateY(180deg);
+      box-shadow: 0 8px 26px rgba(251, 191, 36, 0.35);
     }
-    .pos-tag { font-size: 9px; color: var(--gold); font-weight: 800; text-transform: uppercase; }
-    .c-icon { font-size: 36px; filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.6)); }
-    .c-icon.rev { transform: rotate(180deg); }
-    .c-name { font-size: 11px; font-weight: 800; color: #fff; line-height: 1.2; }
-    .c-orient { font-size: 9px; padding: 2px 6px; border-radius: 6px; background: rgba(251, 191, 36, 0.2); color: var(--gold); }
+    .card-top-bar {
+      background: rgba(11, 5, 28, 0.92); color: var(--gold);
+      font-size: 9px; font-weight: 800; padding: 3px 4px; text-transform: uppercase;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.35); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .card-art-wrap {
+      flex: 1; position: relative; width: 100%; overflow: hidden; background: #1e1042;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .card-art {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .card-art.rev { transform: rotate(180deg); }
+    .card-bottom-bar {
+      background: rgba(11, 5, 28, 0.94); padding: 4px;
+      border-top: 1px solid rgba(251, 191, 36, 0.35);
+    }
+    .c-name { font-size: 11px; font-weight: 800; color: #fff; line-height: 1.15; }
+    .single-big .c-name { font-size: 14px; }
+    .c-orient { font-size: 9px; color: var(--gold); font-weight: 700; margin-top: 1px; }
 
-    .reading-box { background: rgba(8, 4, 20, 0.9); border: 1px solid var(--border); border-radius: 12px; padding: 13px; font-size: 13px; line-height: 1.55; }
+    /* Tam Ekran Kart İnceleme Modalı */
+    .zoom-modal {
+      position: fixed; inset: 0; z-index: 999; background: rgba(4, 2, 12, 0.94);
+      display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
+    }
+    .zoom-modal img {
+      max-width: 88vw; max-height: 72vh; border-radius: 16px; border: 3px solid var(--gold);
+      box-shadow: 0 0 36px rgba(251, 191, 36, 0.45);
+    }
+
+    .reading-box { background: rgba(8, 4, 20, 0.92); border: 1px solid var(--border); border-radius: 12px; padding: 13px; font-size: 13px; line-height: 1.55; }
     .r-item { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed rgba(168, 85, 247, 0.3); }
     .r-item:last-child { border: none; margin: 0; padding: 0; }
 
@@ -133,6 +170,13 @@
   <canvas id="starsCanvas"></canvas>
   <div class="nebula"></div>
 
+  <!-- Tam Ekran Kart Büyütme -->
+  <div id="zoomModal" class="zoom-modal" onclick="this.style.display='none'">
+    <img id="zoomImg" src="" />
+    <div id="zoomCaption" style="color:var(--gold); font-weight:800; font-size:16px; margin-top:12px; text-align:center;"></div>
+    <div style="color:var(--muted); font-size:12px; margin-top:4px;">Tap anywhere to close</div>
+  </div>
+
   <header class="header">
     <div class="brand">🔮 <span id="brandTitle">Мистик Таро 78</span></div>
     <div style="display:flex; gap:6px;">
@@ -143,8 +187,8 @@
 
   <div id="tarotView" class="view active">
     <div class="card gold-glow">
-      <div class="title" id="t_mainTitle">✨ Персональный расклад Таро</div>
-      <div class="sub" id="t_mainSub">Выберите сферу и вытяните карты из полной колоды 78 Арканов.</div>
+      <div class="title" id="t_mainTitle">✨ Классическое Таро Уэйта (78 Карт)</div>
+      <div class="sub" id="t_mainSub">Выберите сферу жизни и откройте оригинальные карты Таро в высоком качестве.</div>
 
       <div class="grid2">
         <button class="opt-btn active" data-topic="love" onclick="selectTopic('love')" id="t_topLove">❤️ Любовь</button>
@@ -154,8 +198,8 @@
       </div>
 
       <div class="grid2">
-        <button class="opt-btn active" id="sp1Btn" onclick="selectSpread(1)">🃏 1 Карта</button>
-        <button class="opt-btn" id="sp3Btn" onclick="selectSpread(3)">👑 3 Карты</button>
+        <button class="opt-btn active" id="sp1Btn" onclick="selectSpread(1)">🃏 1 Карта (Крупно)</button>
+        <button class="opt-btn" id="sp3Btn" onclick="selectSpread(3)">👑 3 Карты (Расклад)</button>
       </div>
 
       <button class="btn btn-gold" onclick="startShuffle()" id="t_drawBtn">🔮 Перемешать и Вытянуть</button>
@@ -167,7 +211,10 @@
     </div>
 
     <div id="resultCard" class="card gold-glow" style="display:none;">
-      <div class="title" id="t_resTitle">🌟 Ваш расклад готов</div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div class="title" id="t_resTitle" style="margin:0;">🌟 Ваш расклад готов</div>
+        <span style="font-size:11px; color:var(--muted);" id="t_tapZoom">🔍 Нажмите на карту</span>
+      </div>
       <div id="cardsStage" class="cards-stage"></div>
       <div id="readingBox" class="reading-box"></div>
       <button class="btn btn-purple" style="margin-top:12px;" onclick="shareReading()" id="t_shareBtn">📤 Поделиться с другом</button>
@@ -210,10 +257,11 @@
 
   <script>
     const ADMIN_USERNAME = "Tuncay3615";
-    const BOT_LINK = "https://t.me";
-    const DB_BASE = "https://firebaseio.com";
+    const BOT_LINK = "https://" + "t.me" + "/MysticTarot78Bot";
+    const DB_BASE = "https://" + "firebaseio.com" + "/tarot_mystic_app";
+    const WIKI_BASE = "https://" + "commons.wikimedia.org" + "/wiki/Special:FilePath/";
 
-    // Galaksi Yıldız Animasyonu
+    // Galaksi Yıldız Efekti
     (function initStars() {
       const c = document.getElementById("starsCanvas"), ctx = c.getContext("2d");
       let w, h, stars = [];
@@ -241,59 +289,65 @@
     let state = { usdtAddress: "Set USDT (TRC20) in Admin", totalReadings: 0, vipRequests: {} };
 
     const T = {
-      ru: { brand: "Мистик Таро 78", mainTitle: "✨ Персональный расклад Таро", mainSub: "Выберите сферу и вытяните карты из полной колоды 78 Арканов.", topLove: "❤️ Любовь", topMoney: "💰 Деньги", topFuture: "🔮 Будущее", topAdvice: "🌙 Совет Дня", drawBtn: "🔮 Перемешать и Вытянуть", shuffling: "✨ Тасуем 78 карт судьбы...", resTitle: "🌟 Ваш расклад готов", shareBtn: "📤 Поделиться с другом", vipTitle: "👑 Безлимитный VIP ($1 USDT)", vipSub: "Откройте VIP-статус и глубокие расклады навсегда за 1 USDT.", vipBtn: "✨ Активировать VIP ($1)", refTitle: "🎁 Пригласи друга", refSub: "Отправьте бота другу или партнёру!", refBtn: "💌 Пригласить в Telegram", navTarot: "Таро", navVip: "VIP", navShare: "Друзьям", up: "Прямое", rev: "Перевёрнутое", pos: ["Прошлое", "Настоящее", "Будущее"], onePos: "Карта Ответа", adv: "🌟 Совет карт:" },
-      en: { brand: "Mystic Tarot 78", mainTitle: "✨ Personal Tarot Reading", mainSub: "Choose your topic and draw from the full 78-card deck.", topLove: "❤️ Love", topMoney: "💰 Money", topFuture: "🔮 Future", topAdvice: "🌙 Daily Advice", drawBtn: "🔮 Shuffle & Draw", shuffling: "✨ Shuffling 78 cards of destiny...", resTitle: "🌟 Your Reading", shareBtn: "📤 Share with a Friend", vipTitle: "👑 Unlimited VIP ($1 USDT)", vipSub: "Unlock permanent VIP status for just 1 USDT.", vipBtn: "✨ Activate VIP ($1)", refTitle: "🎁 Invite a Friend", refSub: "Send the bot to your friend or partner!", refBtn: "💌 Invite via Telegram", navTarot: "Tarot", navVip: "VIP", navShare: "Share", up: "Upright", rev: "Reversed", pos: ["Past", "Present", "Future"], onePos: "Answer Card", adv: "🌟 Card Advice:" },
-      tr: { brand: "Mistik Tarot 78", mainTitle: "✨ Kişisel Tarot Açılımı", mainSub: "Konunu seç ve 78 kartlık tam desteden kartlarını çek.", topLove: "❤️ Aşk", topMoney: "💰 Para", topFuture: "🔮 Gelecek", topAdvice: "🌙 Günün Mesajı", drawBtn: "🔮 Karıştır ve Kart Çek", shuffling: "✨ 78 kader kartı karıştırılıyor...", resTitle: "🌟 Falınız Hazır", shareBtn: "📤 Arkadaşınla Paylaş", vipTitle: "👑 Sınırsız VIP ($1 USDT)", vipSub: "Tek seferlik 1 USDT ile ömür boyu VIP olun.", vipBtn: "✨ VIP Aktifleştir ($1)", refTitle: "🎁 Arkadaşını Davet Et", refSub: "Partnerine veya arkadaşına gönder!", refBtn: "💌 Telegram'da Davet Et", navTarot: "Tarot", navVip: "VIP", navShare: "Paylaş", up: "Düz", rev: "Ters", pos: ["Geçmiş", "Şimdi", "Gelecek"], onePos: "Cevap Kartı", adv: "🌟 Kartların Mesajı:" }
+      ru: { brand: "Мистик Таро 78", mainTitle: "✨ Классическое Таро Уэйта (78 Карт)", mainSub: "Выберите сферу жизни и откройте оригинальные карты Таро в высоком качестве.", topLove: "❤️ Любовь", topMoney: "💰 Деньги", topFuture: "🔮 Будущее", topAdvice: "🌙 Совет Дня", drawBtn: "🔮 Перемешать и Вытянуть", shuffling: "✨ Тасуем 78 карт судьбы...", resTitle: "🌟 Ваш расклад готов", tapZoom: "🔍 Нажмите на карту", shareBtn: "📤 Поделиться с другом", vipTitle: "👑 Безлимитный VIP ($1 USDT)", vipSub: "Откройте VIP-статус и глубокие расклады навсегда за 1 USDT.", vipBtn: "✨ Активировать VIP ($1)", refTitle: "🎁 Пригласи друга", refSub: "Отправьте бота другу или партнёру!", refBtn: "💌 Пригласить в Telegram", navTarot: "Таро", navVip: "VIP", navShare: "Друзьям", up: "Прямое", rev: "Перевёрнутое", pos: ["Прошлое", "Настоящее", "Будущее"], onePos: "Карта Ответа", adv: "🌟 Совет карт:" },
+      en: { brand: "Mystic Tarot 78", mainTitle: "✨ Classic Rider-Waite Tarot (78 Cards)", mainSub: "Choose your topic and reveal high-resolution classic Tarot illustrations.", topLove: "❤️ Love", topMoney: "💰 Money", topFuture: "🔮 Future", topAdvice: "🌙 Daily Advice", drawBtn: "🔮 Shuffle & Draw", shuffling: "✨ Shuffling 78 cards of destiny...", resTitle: "🌟 Your Reading", tapZoom: "🔍 Tap card to enlarge", shareBtn: "📤 Share with a Friend", vipTitle: "👑 Unlimited VIP ($1 USDT)", vipSub: "Unlock permanent VIP status for just 1 USDT.", vipBtn: "✨ Activate VIP ($1)", refTitle: "🎁 Invite a Friend", refSub: "Send the bot to your friend or partner!", refBtn: "💌 Invite via Telegram", navTarot: "Tarot", navVip: "VIP", navShare: "Share", up: "Upright", rev: "Reversed", pos: ["Past", "Present", "Future"], onePos: "Answer Card", adv: "🌟 Card Advice:" },
+      tr: { brand: "Mistik Tarot 78", mainTitle: "✨ Klasik Rider-Waite Tarot (78 Kart)", mainSub: "Konunu seç ve yüksek kaliteli orijinal Tarot kartlarını aç.", topLove: "❤️ Aşk", topMoney: "💰 Para", topFuture: "🔮 Gelecek", topAdvice: "🌙 Günün Mesajı", drawBtn: "🔮 Karıştır ve Kart Çek", shuffling: "✨ 78 kader kartı karıştırılıyor...", resTitle: "🌟 Falınız Hazır", tapZoom: "🔍 Büyütmek için karta dokun", shareBtn: "📤 Arkadaşınla Paylaş", vipTitle: "👑 Sınırsız VIP ($1 USDT)", vipSub: "Tek seferlik 1 USDT ile ömür boyu VIP olun.", vipBtn: "✨ VIP Aktifleştir ($1)", refTitle: "🎁 Arkadaşını Davet Et", refSub: "Partnerine veya arkadaşına gönder!", refBtn: "💌 Telegram'da Davet Et", navTarot: "Tarot", navVip: "VIP", navShare: "Paylaş", up: "Düz", rev: "Ters", pos: ["Geçmiş", "Şimdi", "Gelecek"], onePos: "Cevap Kartı", adv: "🌟 Kartların Mesajı:" }
     };
 
+    // 22 Büyük Arkana (Orijinal Rider-Waite Dosya Adlarıyla)
     const MAJORS = [
-      ["🃏","Шут","The Fool","Deli","новое начало и удача","риск и поспешность","a bold new start and luck","haste and risk","yeni başlangıç ve şans","acelecilik"],
-      ["🪄","Маг","The Magician","Büyücü","сила воли и успех","скрытые игры","willpower and mastery","hidden tricks","irade ve kontrol","gizli oyunlar"],
-      ["🌙","Жрица","High Priestess","Azize","интуиция и тайны","недосказанность","deep intuition and secrets","hidden doubts","güçlü sezgiler","belirsizlik"],
-      ["👑","Императрица","The Empress","İmparatoriçe","изобилие и любовь","застой в чувствах","abundance and love","emotional block","bolluk ve sevgi","durgunluk"],
-      ["🏛️","Император","The Emperor","İmparator","стабильность и опора","упрямство","stability and authority","stubbornness","sağlam zemin ve güç","inatçılık"],
-      ["💞","Влюблённые","The Lovers","Aşıklar","выбор сердца и союз","сомнения в чувствах","soulful union and love","hesitation","kalpten gelen seçim","kararsızlık"],
-      ["🐎","Колесница","The Chariot","Savaş Arabası","быстрый прорыв и победа","смена курса","fast victory and drive","detour needed","hızlı zafer","yön değişikliği"],
-      ["🦁","Сила","Strength","Güç","уверенность и терпение","усталость","courage and patience","low energy","cesaret ve sabır","yorgunluk"],
-      ["🎡","Колесо Фортуны","Wheel of Fortune","Kader Çarkı","поворот судьбы к удаче","небольшая задержка","lucky turning point","minor delay","şanslı dönüm noktası","kısa gecikme"],
-      ["⚖️","Справедливость","Justice","Adalet","честный итог и баланс","спорный вопрос","fair outcome and truth","unresolved dispute","adil sonuç ve denge","ertelenen karar"],
-      ["🦋","Смерть","Death","Dönüşüm","конец старого и обновление","страх перемен","deep rebirth and new chapter","resisting change","köklü yenilenme","değişime direnç"],
-      ["🏺","Умеренность","Temperance","Denge","гармония и исцеление","крайности","peace and balance","impatience","huzur ve uyum","dengesizlik"],
-      ["⛓️","Дьявол","The Devil","Şeytan","сильная страсть и соблазн","освобождение","intense passion","breaking free","yoğun tutku","özgürleşme"],
-      ["⚡","Башня","The Tower","Kule","внезапное озарение","избежание кризиса","sudden awakening","avoiding crisis","ani aydınlanma","krizden dönüş"],
-      ["⭐","Звезда","The Star","Yıldız","исполнение мечты и свет","временные сомнения","hope fulfilled","temporary doubt","umutların yeşermesi","geçici karamsarlık"],
-      ["🌕","Луна","The Moon","Ay","вещие сны и загадка","прояснение правды","mystery and deep emotion","truth revealed","gizem ve rüyalar","gerçeğin görünmesi"],
-      ["☀️","Солнце","The Sun","Güneş","радость и яркий успех","небольшая задержка","pure joy and triumph","slight delay","büyük başarı ve neşe","kısa bekleme"],
-      ["🌍","Мир","The World","Dünya","триумф и завершение","финальный штрих","completion and harmony","one last step","tamamlanma ve zafer","son dokunuş"]
+      ["RWS_Tarot_00_Fool.jpg","Шут","The Fool","Deli","новое начало и удача","риск и поспешность","a bold new start and luck","haste and risk","yeni başlangıç ve şans","acelecilik"],
+      ["RWS_Tarot_01_Magician.jpg","Маг","The Magician","Büyücü","сила воли и успех","скрытые игры","willpower and mastery","hidden tricks","irade ve kontrol","gizli oyunlar"],
+      ["RWS_Tarot_02_High_Priestess.jpg","Верховная Жрица","The High Priestess","Azize","интуиция и тайны","недосказанность","deep intuition and secrets","hidden doubts","güçlü sezgiler","belirsizlik"],
+      ["RWS_Tarot_03_Empress.jpg","Императрица","The Empress","İmparatoriçe","изобилие и любовь","застой в чувствах","abundance and love","emotional block","bolluk ve sevgi","durgunluk"],
+      ["RWS_Tarot_04_Emperor.jpg","Император","The Emperor","İmparator","стабильность и опора","упрямство","stability and authority","stubbornness","sağlam zemin ve güç","inatçılık"],
+      ["RWS_Tarot_05_Hierophant.jpg","Иерофант","The Hierophant","Aziz","мудрый совет и верность","поиск своего пути","wise guidance and trust","breaking old rules","bilge destek ve güven","kuralları aşma"],
+      ["RWS_Tarot_06_Lovers.jpg","Влюблённые","The Lovers","Aşıklar","выбор сердца и союз","сомнения в чувствах","soulful union and love","hesitation","kalpten gelen seçim","kararsızlık"],
+      ["RWS_Tarot_07_Chariot.jpg","Колесница","The Chariot","Savaş Arabası","быстрый прорыв и победа","смена курса","fast victory and drive","detour needed","hızlı zafer","yön değişikliği"],
+      ["RWS_Tarot_08_Strength.jpg","Сила","Strength","Güç","уверенность и терпение","усталость","courage and patience","low energy","cesaret ve sabır","yorgunluk"],
+      ["RWS_Tarot_09_Hermit.jpg","Отшельник","The Hermit","Ermiş","поиск истины и мудрость","одиночество","soul-searching and clarity","isolation","içsel aydınlanma","içe kapanma"],
+      ["RWS_Tarot_10_Wheel_of_Fortune.jpg","Колесо Фортуны","Wheel of Fortune","Kader Çarkı","поворот судьбы к удаче","небольшая задержка","lucky turning point","minor delay","şanslı dönüm noktası","kısa gecikme"],
+      ["RWS_Tarot_11_Justice.jpg","Справедливость","Justice","Adalet","честный итог и баланс","спорный вопрос","fair outcome and truth","unresolved dispute","adil sonuç ve denge","ertelenen karar"],
+      ["RWS_Tarot_12_Hanged_Man.jpg","Повешенный","The Hanged Man","Asılan Adam","новый взгляд на ситуацию","застой","fresh perspective","stagnation","farklı bakış açısı","tıkanma"],
+      ["RWS_Tarot_13_Death.jpg","Смерть","Death","Ölüm (Dönüşüm)","конец старого и обновление","страх перемен","deep rebirth and new chapter","resisting change","köklü yenilenme","değişime direnç"],
+      ["RWS_Tarot_14_Temperance.jpg","Умеренность","Temperance","Denge","гармония и исцеление","крайности","peace and balance","impatience","huzur ve uyum","dengesizlik"],
+      ["RWS_Tarot_15_Devil.jpg","Дьявол","The Devil","Şeytan","сильная страсть и соблазн","освобождение","intense passion","breaking free","yoğun tutku","özgürleşme"],
+      ["RWS_Tarot_16_Tower.jpg","Башня","The Tower","Kule","внезапное озарение","избежание кризиса","sudden awakening","avoiding crisis","ani aydınlanma","krizden dönüş"],
+      ["RWS_Tarot_17_Star.jpg","Звезда","The Star","Yıldız","исполнение мечты и свет","временные сомнения","hope fulfilled","temporary doubt","umutların yeşermesi","geçici karamsarlık"],
+      ["RWS_Tarot_18_Moon.jpg","Луна","The Moon","Ay","вещие сны и загадка","прояснение правды","mystery and deep emotion","truth revealed","gizem ve rüyalar","gerçeğin görünmesi"],
+      ["RWS_Tarot_19_Sun.jpg","Солнце","The Sun","Güneş","радость и яркий успех","небольшая задержка","pure joy and triumph","slight delay","büyük başarı ve neşe","kısa bekleme"],
+      ["RWS_Tarot_20_Judgement.jpg","Суд","Judgement","Mahkeme","важное решение и пробуждение","сомнения перед шагом","rebirth and decisive call","self-doubt","uyanış ve önemli haber","kararsızlık"],
+      ["RWS_Tarot_21_World.jpg","Мир","The World","Dünya","триумф и завершение","финальный штрих","completion and harmony","one last step","tamamlanma ve zafer","son dokunuş"]
     ];
 
     const SUIT_DATA = [
-      ["🏆","Кубков","Cups","Kupa","в любви и эмоциях","in love and emotions","aşk ve duygularda"],
-      ["⚔️","Мечей","Swords","Kılıç","в мыслях и решениях","in thoughts and decisions","karar ve düşüncelerde"],
-      ["🔥","Жезлов","Wands","Asa","в энергии и действиях","in energy and action","eylem ve enerjide"],
-      ["🪙","Пентаклей","Pentacles","Tılsım","в деньгах и работе","in money and work","para ve işte"]
+      ["Cups","Кубков","Cups","Kupa","в любви и эмоциях","in love and emotions","aşk ve duygularda"],
+      ["Swords","Мечей","Swords","Kılıç","в мыслях и решениях","in thoughts and decisions","karar ve düşüncelerde"],
+      ["Wands","Жезлов","Wands","Asa","в энергии и действиях","in energy and action","eylem ve enerjide"],
+      ["Pents","Пентаклей","Pentacles","Tılsım","в деньгах и работе","in money and work","para ve işte"]
     ];
     const RANK_DATA = [
-      ["Туз","Ace of","Ası","новый шанс","задержка старта","a fresh gift","delayed start","yeni fırsat","geciken başlangıç"],
-      ["Двойка","Two of","İkilisi","гармония и союз","колебания","harmony and balance","indecision","uyum ve ortaklık","kararsızlık"],
-      ["Тройка","Three of","Üçlüsü","рост и плоды","пересмотр планов","growth and rewards","reworking plans","büyüme ve kazanç","plan değişikliği"],
-      ["Четвёрка","Four of","Dörtlüsü","стабильность","выход из застоя","stability","stepping out","sağlamlık","konfordan çıkış"],
-      ["Пятёрка","Five of","Beşlisi","важный урок","примирение","vital lesson","healing","önemli sınav","rahatlama"],
-      ["Шестёрка","Six of","Altılısı","победа и помощь","возврат прошлого","victory and support","past returning","zafer ve destek","eski konular"],
-      ["Семёрка","Seven of","Yedilisi","стратегия и вера","ясность","vision and faith","clarity","strateji ve sabır","netleşme"],
-      ["Восьмёрка","Eight of","Sekizlisi","быстрый прогресс","пауза","swift progress","a pause","hızlı ilerleme","duraklama"],
-      ["Девятка","Nine of","Dokuzlusu","успех и достаток","освобождение","fulfillment","relief","tatmin ve bolluk","rahatlama"],
-      ["Десятка","Ten of","Onlusu","полный триумф","новый цикл","full triumph","new cycle","zirve ve tamamlanma","yeni döngü"],
-      ["Паж","Page of","Prensi","приятная новость","задержка вести","good news","delayed news","güzel haber","geciken haber"],
-      ["Рыцарь","Knight of","Şövalyesi","смелый рывок","смена пути","bold action","detour","cesur hamle","yön değişimi"],
-      ["Королева","Queen of","Kraliçesi","мудрость и шарм","чувствительность","wisdom and grace","sensitivity","bilgelik ve çekim","hassasiyet"],
-      ["Король","King of","Kralı","лидерство и победа","гибкость","leadership and win","flexibility","liderlik ve güç","esneklik"]
+      ["01","Туз","Ace of","Ası","новый шанс","задержка старта","a fresh gift","delayed start","yeni fırsat","geciken başlangıç"],
+      ["02","Двойка","Two of","İkilisi","гармония и союз","колебания","harmony and balance","indecision","uyum ve ortaklık","kararsızlık"],
+      ["03","Тройка","Three of","Üçlüsü","рост и плоды","пересмотр планов","growth and rewards","reworking plans","büyüme ve kazanç","plan değişikliği"],
+      ["04","Четвёрка","Four of","Dörtlüsü","стабильность","выход из застоя","stability","stepping out","sağlamlık","konfordan çıkış"],
+      ["05","Пятёрка","Five of","Beşlisi","важный урок","примирение","vital lesson","healing","önemli sınav","rahatlama"],
+      ["06","Шестёрка","Six of","Altılısı","победа и помощь","возврат прошлого","victory and support","past returning","zafer ve destek","eski konular"],
+      ["07","Семёрка","Seven of","Yedilisi","стратегия и вера","ясность","vision and faith","clarity","strateji ve sabır","netleşme"],
+      ["08","Восьмёрка","Eight of","Sekizlisi","быстрый прогресс","пауза","swift progress","a pause","hızlı ilerleme","duraklama"],
+      ["09","Девятка","Nine of","Dokuzlusu","успех и достаток","освобождение","fulfillment","relief","tatmin ve bolluk","rahatlama"],
+      ["10","Десятка","Ten of","Onlusu","полный триумф","новый цикл","full triumph","new cycle","zirve ve tamamlanma","yeni döngü"],
+      ["11","Паж","Page of","Prensi","приятная новость","задержка вести","good news","delayed news","güzel haber","geciken haber"],
+      ["12","Рыцарь","Knight of","Şövalyesi","смелый рывок","смена пути","bold action","detour","cesur hamle","yön değişikliği"],
+      ["13","Королева","Queen of","Kraliçesi","мудрость и шарм","чувствительность","wisdom and grace","sensitivity","bilgelik ve çekim","hassasiyet"],
+      ["14","Король","King of","Kralı","лидерство и победа","гибкость","leadership and win","flexibility","liderlik ve güç","esneklik"]
     ];
 
-    const DECK = MAJORS.map(m => ({ icon: m[0], ru: m[1], en: m[2], tr: m[3], upRu: m[4], revRu: m[5], upEn: m[6], revEn: m[7], upTr: m[8], revTr: m[9] }));
+    const DECK = MAJORS.map(m => ({ img: WIKI_BASE + m[0] + "?width=450", ru: m[1], en: m[2], tr: m[3], upRu: m[4], revRu: m[5], upEn: m[6], revEn: m[7], upTr: m[8], revTr: m[9] }));
     SUIT_DATA.forEach(s => RANK_DATA.forEach(r => DECK.push({
-      icon: s[0], ru: `${r[0]} ${s[1]}`, en: `${r[1]} ${s[2]}`, tr: `${s[3]} ${r[2]}`,
-      upRu: `${r[3]} ${s[4]}`, revRu: `${r[4]} ${s[4]}`, upEn: `${r[5]} ${s[5]}`, revEn: `${r[6]} ${s[5]}`, upTr: `${r[7]} ${s[6]}`, revTr: `${r[8]} ${s[6]}`
+      img: WIKI_BASE + s[0] + r[0] + ".jpg?width=450",
+      ru: `${r[1]} ${s[1]}`, en: `${r[2]} ${s[2]}`, tr: `${s[3]} ${r[3]}`,
+      upRu: `${r[4]} ${s[4]}`, revRu: `${r[5]} ${s[4]}`, upEn: `${r[6]} ${s[5]}`, revEn: `${r[7]} ${s[5]}`, upTr: `${r[8]} ${s[6]}`, revTr: `${r[9]} ${s[6]}`
     })));
 
     const CTX = {
@@ -312,7 +366,7 @@
     function applyLang() {
       const t = T[lang];
       document.getElementById("langLabel").textContent = lang.toUpperCase();
-      ["brandTitle","t_mainTitle","t_mainSub","t_topLove","t_topMoney","t_topFuture","t_topAdvice","t_drawBtn","t_shuffling","t_resTitle","t_shareBtn","t_vipTitle","t_vipSub","t_vipBtn","t_refTitle","t_refSub","t_refBtn","t_navTarot","t_navVip","t_navShare"].forEach(id => {
+      ["brandTitle","t_mainTitle","t_mainSub","t_topLove","t_topMoney","t_topFuture","t_topAdvice","t_drawBtn","t_shuffling","t_resTitle","t_tapZoom","t_shareBtn","t_vipTitle","t_vipSub","t_vipBtn","t_refTitle","t_refSub","t_refBtn","t_navTarot","t_navVip","t_navShare"].forEach(id => {
         const key = id === "brandTitle" ? "brand" : id.replace("t_", "");
         if (document.getElementById(id) && t[key]) document.getElementById(id).textContent = t[key];
       });
@@ -322,11 +376,20 @@
     function selectTopic(tp) { topic = tp; document.querySelectorAll("[data-topic]").forEach(b => b.classList.toggle("active", b.dataset.topic === tp)); }
     function selectSpread(n) { spread = n; document.getElementById("sp1Btn").classList.toggle("active", n===1); document.getElementById("sp3Btn").classList.toggle("active", n===3); }
 
+    function openZoom(imgUrl, title, isRev) {
+      const m = document.getElementById("zoomModal");
+      const im = document.getElementById("zoomImg");
+      im.src = imgUrl;
+      im.style.transform = isRev ? "rotate(180deg)" : "none";
+      document.getElementById("zoomCaption").textContent = title;
+      m.style.display = "flex";
+    }
+
     function startShuffle() {
       document.getElementById("resultCard").style.display = "none";
       const sb = document.getElementById("shuffleBox");
       sb.style.display = "block";
-      setTimeout(() => { sb.style.display = "none"; drawTarot(); }, 1100);
+      setTimeout(() => { sb.style.display = "none"; drawTarot(); }, 1050);
     }
 
     function drawTarot() {
@@ -337,7 +400,9 @@
         drawn.push({ card: pool.splice(rnd[i] % pool.length, 1)[0], rev: (rnd[i+3] % 100) < 35 });
       }
 
+      const sizeClass = spread === 1 ? "single-big" : "triple-big";
       let cardsHtml = "", textHtml = "", shareTxt = `🔮 ${t.brand}\n\n`;
+
       drawn.forEach((d, idx) => {
         const pos = spread === 1 ? t.onePos : t.pos[idx];
         const name = d.card[lang];
@@ -346,14 +411,18 @@
         const meaning = d.card[mKey];
 
         cardsHtml += `
-          <div class="flip-wrap" id="cw_${idx}" onclick="this.classList.toggle('flipped')">
+          <div class="flip-wrap ${sizeClass}" id="cw_${idx}" onclick="openZoom('${d.card.img}', '${name} (${orient})', ${d.rev})">
             <div class="flip-inner">
-              <div class="card-face card-back">✨</div>
+              <div class="card-face card-back">🔮</div>
               <div class="card-face card-front">
-                <div class="pos-tag">${pos}</div>
-                <div class="c-icon ${d.rev ? 'rev' : ''}">${d.card.icon}</div>
-                <div class="c-name">${name}</div>
-                <div class="c-orient">${orient}</div>
+                <div class="card-top-bar">${pos}</div>
+                <div class="card-art-wrap">
+                  <img src="${d.card.img}" class="card-art ${d.rev ? 'rev' : ''}" alt="${name}" loading="eager" />
+                </div>
+                <div class="card-bottom-bar">
+                  <div class="c-name">${name}</div>
+                  <div class="c-orient">${orient}</div>
+                </div>
               </div>
             </div>
           </div>`;
@@ -370,7 +439,6 @@
       document.getElementById("readingBox").innerHTML = textHtml;
       document.getElementById("resultCard").style.display = "block";
 
-      // Kartları sırayla 3D çevir
       drawn.forEach((_, idx) => setTimeout(() => {
         const el = document.getElementById("cw_" + idx);
         if (el) el.classList.add("flipped");
@@ -382,12 +450,12 @@
     }
 
     function shareReading() {
-      const url = "https://t.me" + encodeURIComponent(BOT_LINK) + "&text=" + encodeURIComponent(lastShare);
+      const url = "https://" + "t.me" + "/share/url?url=" + encodeURIComponent(BOT_LINK) + "&text=" + encodeURIComponent(lastShare);
       window.Telegram?.WebApp?.openTelegramLink ? window.Telegram.WebApp.openTelegramLink(url) : window.open(url, "_blank");
     }
 
     function shareBotLink() {
-      const url = "https://t.me" + encodeURIComponent(BOT_LINK) + "&text=" + encodeURIComponent("🔮 Узнай свою карту дня в Таро 78!");
+      const url = "https://" + "t.me" + "/share/url?url=" + encodeURIComponent(BOT_LINK) + "&text=" + encodeURIComponent("🔮 Узнай свою карту дня в Таро 78!");
       window.Telegram?.WebApp?.openTelegramLink ? window.Telegram.WebApp.openTelegramLink(url) : window.open(url, "_blank");
     }
 
