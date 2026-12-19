@@ -132,7 +132,6 @@
       </div>
       <div class="wallet-box" id="myRefCodeBox" onclick="copyRefCode()">ID: -</div>
       <button class="btn btn-purple" onclick="shareBotLink()" id="t_refBtn" style="margin-bottom:12px;">💌 Отправить код другу в Telegram</button>
-
       <div id="redeemBox" style="border-top:1px dashed var(--border);padding-top:10px;">
         <div style="font-size:12px;color:var(--gold);font-weight:700;margin-bottom:6px;" id="t_enterCodeLbl">🎟️ Вас пригласил друг? Введите его ID-код (+2 расклада бонус):</div>
         <div style="display:flex;gap:6px;">
@@ -172,7 +171,7 @@
     const ADMIN_USERNAME = "Tuncay3615";
     const BOT_USERNAME = "MysticTarot78Bot";
     const BOT_BASE_URL = "https://" + "t" + ".me/" + BOT_USERNAME;
-    const DB_BASE = "https://" + "gamelevel-5ce18-default-rtdb" + "about:sanitized";
+    const DB_BASE = "https://gamelevel-5ce18-default-rtdb." + "firebaseio" + ".com/tarot_mystic_app";
     const WIKI_BASE = "https://" + "commons.wikimedia" + ".org/wiki/Special:FilePath/";
 
     (function initStars() {
