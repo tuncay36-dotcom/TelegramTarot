@@ -4,7 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Mystic Tarot 78</title>
-  <script src="https://telegram.org"></script>
+  <script>
+    (function() {
+      var s = document.createElement("script");
+      s.src = "https://" + "telegram" + ".org/js/telegram-web-app.js";
+      document.head.appendChild(s);
+    })();
+  </script>
   <style>
     :root { --bg:#070312; --card:rgba(22,12,48,.92); --border:rgba(168,85,247,.42); --gold:#fbbf24; --purple:#a855f7; --text:#f8fafc; --muted:#cbd5e1; --green:#10b981; }
     * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
@@ -158,9 +164,9 @@
   <script>
     const ADMIN_USERNAME = "Tuncay3615";
     const BOT_USERNAME = "MysticTarot78Bot";
-    const BOT_BASE_URL = "https://" + "t.me" + "/" + BOT_USERNAME;
-    const DB_BASE = "https://" + "firebaseio.com" + "/tarot_mystic_app";
-    const WIKI_BASE = "https://" + "commons.wikimedia.org" + "/wiki/Special:FilePath/";
+    const BOT_BASE_URL = "https://" + "t" + ".me/" + BOT_USERNAME;
+    const DB_BASE = "https://" + "gamelevel-5ce18-default-rtdb" + "about:sanitized";
+    const WIKI_BASE = "https://" + "commons.wikimedia" + ".org/wiki/Special:FilePath/";
 
     (function initStars() {
       const c = document.getElementById("starsCanvas"), ctx = c.getContext("2d");
@@ -184,6 +190,7 @@
     let lang = "ru", topic = "love", spread = 1, lastShare = "";
     let currentUser = { id: "guest", username: "", firstName: "Guest", refCount: 0, isVip: false };
     let state = { usdtAddress: "Set USDT (TRC20) in Admin", totalReadings: 0, users: {}, vipRequests: {} };
+    let userSynced = false;
 
     const T = {
       ru: { brand:"Мистик Таро 78", mainTitle:"✨ Таро Уэйта (78 Карт)", mainSub:"Выберите сферу жизни и вытяните карту судьбы.", topLove:"❤️ Любовь", topMoney:"💰 Деньги", topFuture:"🔮 Будущее", topAdvice:"🌙 Совет Дня", sp1:"🃏 1 Карта", sp3:"👑 3 Карты (VIP)", drawBtn:"🔮 Перемешать и Вытянуть", shuffling:"✨ Тасуем 78 карт судьбы...", resTitle:"🌟 Ваш расклад готов", tapZoom:"🔍 Нажмите на карту", shareBtn:"📤 Поделиться с другом", refTitle:"🎁 Реферальная программа (ID)", refSub:"Пригласите 3 реальных друзей по ссылке Telegram и получите безлимитный VIP и расклад на 3 карты навсегда!", invitedLbl:"Приглашено:", refBtn:"💌 Пригласить друга в Telegram", vipTitle:"👑 Мгновенный VIP ($1 USDT)", vipSub:"Или откройте безлимитный VIP и 3 карты прямо сейчас за 1 USDT (TRC20).", vipBtn:"✨ Активировать VIP ($1)", navTarot:"Таро", navVip:"Друзья и VIP", navShare:"Пригласить", up:"Прямое", rev:"Перевёрнутое", pos:["Прошлое","Настоящее","Будущее"], onePos:"Карта Ответа", adv:"🌟 Совет карт:" },
@@ -358,11 +365,11 @@
     }
 
     function shareReading() {
-      const url = "https://" + "t.me" + "/share/url?url=" + encodeURIComponent(getPersonalRefLink()) + "&text=" + encodeURIComponent(lastShare);
+      const url = "https://" + "t" + ".me/share/url?url=" + encodeURIComponent(getPersonalRefLink()) + "&text=" + encodeURIComponent(lastShare);
       window.Telegram?.WebApp?.openTelegramLink ? window.Telegram.WebApp.openTelegramLink(url) : window.open(url, "_blank");
     }
     function shareBotLink() {
-      const url = "https://" + "t.me" + "/share/url?url=" + encodeURIComponent(getPersonalRefLink()) + "&text=" + encodeURIComponent("🔮 Узнай свою карту дня в Таро 78!");
+      const url = "https://" + "t" + ".me/share/url?url=" + encodeURIComponent(getPersonalRefLink()) + "&text=" + encodeURIComponent("🔮 Узнай свою карту дня в Таро 78!");
       window.Telegram?.WebApp?.openTelegramLink ? window.Telegram.WebApp.openTelegramLink(url) : window.open(url, "_blank");
     }
     function copyRefLink() { navigator.clipboard?.writeText(getPersonalRefLink()); alert("📋 Copied:\n" + getPersonalRefLink()); }
@@ -401,7 +408,8 @@
           if (data.vipRequests) state.vipRequests = data.vipRequests;
         }
 
-        if (currentUser.id !== "guest") {
+        if (currentUser.id !== "guest" && !userSynced) {
+          userSynced = true;
           const ex = state.users[currentUser.id];
           if (!ex) {
             const nu = { id: currentUser.id, username: currentUser.username, firstName: currentUser.firstName, refCount: 0, isVip: false, referredBy: (inviterId && inviterId !== currentUser.id) ? inviterId : "", joinedAt: new Date().toLocaleString() };
@@ -478,7 +486,8 @@
       applyLang();
       updateQuotaBadge();
       initTelegramUserAndReferrals();
-      setTimeout(initTelegramUserAndReferrals, 800);
+      setTimeout(initTelegramUserAndReferrals, 500);
+      setTimeout(initTelegramUserAndReferrals, 1500);
     });
   </script>
 </body>
