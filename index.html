@@ -63,7 +63,7 @@
     .r-item { margin-bottom:10px; padding-bottom:10px; border-bottom:1px dashed rgba(168,85,247,.3); }
     .r-item:last-child { border:none; margin:0; padding:0; }
     .input { width:100%; background:#080414; border:1px solid var(--border); color:var(--text); padding:11px; border-radius:10px; font-size:13px; margin-bottom:10px; outline:none; }
-    .wallet-box { background:#080414; border:1px solid var(--gold); border-radius:10px; padding:10px; font-family:monospace; font-size:13px; font-weight:800; color:var(--gold); word-break:break-all; text-align:center; cursor:pointer; margin:8px 0; }
+    .wallet-box { background:#080414; border:1px solid var(--gold); border-radius:10px; padding:10px; font-family:monospace; font-size:11px; color:var(--gold); word-break:break-all; text-align:center; cursor:pointer; margin:8px 0; }
     .progress-bar { width:100%; height:10px; background:#080414; border-radius:8px; overflow:hidden; border:1px solid var(--border); margin:8px 0; }
     .progress-fill { height:100%; background:linear-gradient(90deg,#a855f7,#fbbf24); width:0%; }
     .stat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:10px 0; }
@@ -124,26 +124,19 @@
   </div>
   <div id="vipView" class="view">
     <div class="card gold-glow">
-      <div class="title" id="t_refTitle">🎁 Реферальный код (Telegram ID)</div>
-      <div class="sub" id="t_refSub">Отправьте ваш личный ID-код другу. Когда 3 друга введут ваш код, вы получите VIP и 3 карты навсегда!</div>
+      <div class="title" id="t_refTitle">🎁 Пригласи 3 подруг — VIP бесплатно!</div>
+      <div class="sub" id="t_refSub">Просто отправь ссылку подруге. Когда 3 человека перейдут по твоей ссылке, откроется безлимитный VIP и расклад на 3 карты навсегда!</div>
       <div style="background:#080414;border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12px;margin-bottom:8px;">
-        <div>👥 <span id="t_invitedLbl">Приглашено друзей:</span> <b id="myRefCount" style="color:var(--green);">0</b> / 3</div>
+        <div>👥 <span id="t_invitedLbl">Приглашено:</span> <b id="myRefCount" style="color:var(--green);">0</b> / 3</div>
         <div class="progress-bar"><div id="refProgressFill" class="progress-fill"></div></div>
       </div>
-      <div class="wallet-box" id="myRefCodeBox" onclick="copyRefCode()">ID: -</div>
-      <button class="btn btn-purple" onclick="shareBotLink()" id="t_refBtn" style="margin-bottom:12px;">💌 Отправить код другу в Telegram</button>
-      <div id="redeemBox" style="border-top:1px dashed var(--border);padding-top:10px;">
-        <div style="font-size:12px;color:var(--gold);font-weight:700;margin-bottom:6px;" id="t_enterCodeLbl">🎟️ Вас пригласил друг? Введите его ID-код (+2 расклада бонус):</div>
-        <div style="display:flex;gap:6px;">
-          <input type="text" id="friendCodeInput" class="input" style="margin:0;" placeholder="Например: 748392015" />
-          <button class="btn btn-green btn-sm" onclick="redeemFriendCode()" id="t_applyCodeBtn">OK</button>
-        </div>
-      </div>
+      <div class="wallet-box" id="myRefLinkBox" onclick="copyRefLink()">https://t.me</div>
+      <button class="btn btn-purple" onclick="shareBotLink()" id="t_refBtn">💌 Пригласить подругу в один клик</button>
     </div>
     <div class="card">
       <div class="title" id="t_vipTitle">👑 Мгновенный VIP ($1 USDT)</div>
       <div class="sub" id="t_vipSub">Или откройте безлимитный VIP и 3 карты прямо сейчас за 1 USDT (TRC20).</div>
-      <div class="wallet-box" id="userWalletDisplay" onclick="copyWallet()" style="font-size:11px;">Set USDT (TRC20) in Admin</div>
+      <div class="wallet-box" id="userWalletDisplay" onclick="copyWallet()">Set USDT (TRC20) in Admin</div>
       <input type="text" id="vipTxInput" class="input" placeholder="TXID / Хэш оплаты (1 USDT TRC20)" />
       <button class="btn btn-gold" onclick="submitVipRequest()" id="t_vipBtn">✨ Активировать VIP ($1)</button>
     </div>
@@ -170,7 +163,7 @@
   <script>
     const ADMIN_USERNAME = "Tuncay3615";
     const BOT_USERNAME = "MysticTarot78Bot";
-    const BOT_BASE_URL = "https://" + "t" + ".me/" + BOT_USERNAME;
+    const BOT_APP_URL = "https://" + "t" + ".me/" + BOT_USERNAME + "/app";
     const DB_BASE = "https://gamelevel-5ce18-default-rtdb." + "firebaseio" + ".com/tarot_mystic_app";
     const WIKI_BASE = "https://" + "commons.wikimedia" + ".org/wiki/Special:FilePath/";
 
@@ -194,14 +187,14 @@
     })();
 
     let lang = "ru", topic = "love", spread = 1, lastShare = "";
-    let currentUser = { id: "guest", username: "", firstName: "Guest", refCount: 0, isVip: false, referredBy: "", bonusDraws: 0 };
+    let currentUser = { id: "guest", username: "", firstName: "Guest", refCount: 0, isVip: false, referredBy: "" };
     let state = { usdtAddress: "Set USDT (TRC20) in Admin", totalReadings: 0, users: {}, vipRequests: {} };
     let userSynced = false;
 
     const T = {
-      ru: { brand:"Мистик Таро 78", mainTitle:"✨ Таро Уэйта (78 Карт)", mainSub:"Выберите сферу жизни и вытяните карту судьбы.", topLove:"❤️ Любовь", topMoney:"💰 Деньги", topFuture:"🔮 Будущее", topAdvice:"🌙 Совет Дня", sp1:"🃏 1 Карта", sp3:"👑 3 Карты (VIP)", drawBtn:"🔮 Перемешать и Вытянуть", shuffling:"✨ Тасуем 78 карт судьбы...", resTitle:"🌟 Ваш расклад готов", tapZoom:"🔍 Нажмите на карту", shareBtn:"📤 Поделиться с другом", refTitle:"🎁 Реферальный код (Telegram ID)", refSub:"Отправьте ваш личный ID-код другу. Когда 3 друга введут ваш код, вы получите VIP и 3 карты навсегда!", invitedLbl:"Приглашено друзей:", refBtn:"💌 Отправить код другу в Telegram", enterCodeLbl:"🎟️ Вас пригласил друг? Введите его ID-код (+2 расклада бонус):", applyCodeBtn:"OK", vipTitle:"👑 Мгновенный VIP ($1 USDT)", vipSub:"Или откройте безлимитный VIP и 3 карты прямо сейчас за 1 USDT (TRC20).", vipBtn:"✨ Активировать VIP ($1)", navTarot:"Таро", navVip:"Друзья и VIP", navShare:"Пригласить", up:"Прямое", rev:"Перевёрнутое", pos:["Прошлое","Настоящее","Будущее"], onePos:"Карта Ответа", adv:"🌟 Совет карт:" },
-      en: { brand:"Mystic Tarot 78", mainTitle:"✨ Rider-Waite Tarot (78 Cards)", mainSub:"Choose your topic and draw a card of destiny.", topLove:"❤️ Love", topMoney:"💰 Money", topFuture:"🔮 Future", topAdvice:"🌙 Daily Advice", sp1:"🃏 1 Card", sp3:"👑 3 Cards (VIP)", drawBtn:"🔮 Shuffle & Draw", shuffling:"✨ Shuffling 78 cards of destiny...", resTitle:"🌟 Your Reading", tapZoom:"🔍 Tap card to enlarge", shareBtn:"📤 Share with a Friend", refTitle:"🎁 Referral Code (Telegram ID)", refSub:"Share your personal ID code. When 3 friends enter it, you unlock unlimited VIP & 3-card spreads forever!", invitedLbl:"Friends invited:", refBtn:"💌 Send Code to Friend", enterCodeLbl:"🎟️ Invited by a friend? Enter their ID code (+2 bonus draws):", applyCodeBtn:"OK", vipTitle:"👑 Instant VIP ($1 USDT)", vipSub:"Or unlock unlimited VIP & 3-card spreads right now for 1 USDT.", vipBtn:"✨ Activate VIP ($1)", navTarot:"Tarot", navVip:"Friends & VIP", navShare:"Invite", up:"Upright", rev:"Reversed", pos:["Past","Present","Future"], onePos:"Answer Card", adv:"🌟 Card Advice:" },
-      tr: { brand:"Mistik Tarot 78", mainTitle:"✨ Rider-Waite Tarot (78 Kart)", mainSub:"Konunu seç ve kader kartını çek.", topLove:"❤️ Aşk", topMoney:"💰 Para", topFuture:"🔮 Gelecek", topAdvice:"🌙 Günün Mesajı", sp1:"🃏 1 Kart", sp3:"👑 3 Kart (VIP)", drawBtn:"🔮 Karıştır ve Kart Çek", shuffling:"✨ 78 kader kartı karıştırılıyor...", resTitle:"🌟 Falınız Hazır", tapZoom:"🔍 Büyütmek için karta dokun", shareBtn:"📤 Arkadaşınla Paylaş", refTitle:"🎁 Referans Kodu (Telegram ID)", refSub:"Kişisel ID kodunu arkadaşlarına gönder. 3 arkadaşın kodunu girdiğinde sınırsız VIP ve 3 kart açılımı kalıcı açılır!", invitedLbl:"Davet edilen:", refBtn:"💌 Kodu Arkadaşına Gönder", enterCodeLbl:"🎟️ Bir arkadaşın mı davet etti? ID kodunu gir (+2 hak bonus):", applyCodeBtn:"OK", vipTitle:"👑 Anında VIP ($1 USDT)", vipSub:"Veya tek seferlik 1 USDT ile sınırsız VIP ve 3 kart açılımını hemen aç.", vipBtn:"✨ VIP Aktifleştir ($1)", navTarot:"Tarot", navVip:"Davet & VIP", navShare:"Davet Et", up:"Düz", rev:"Ters", pos:["Geçmiş","Şimdi","Gelecek"], onePos:"Cevap Kartı", adv:"🌟 Kartların Mesajı:" }
+      ru: { brand:"Мистик Таро 78", mainTitle:"✨ Таро Уэйта (78 Карт)", mainSub:"Выберите сферу жизни и вытяните карту судьбы.", topLove:"❤️ Любовь", topMoney:"💰 Деньги", topFuture:"🔮 Будущее", topAdvice:"🌙 Совет Дня", sp1:"🃏 1 Карта", sp3:"👑 3 Карты (VIP)", drawBtn:"🔮 Перемешать и Вытянуть", shuffling:"✨ Тасуем 78 карт судьбы...", resTitle:"🌟 Ваш расклад готов", tapZoom:"🔍 Нажмите на карту", shareBtn:"📤 Поделиться с другом", refTitle:"🎁 Пригласи 3 подруг — VIP бесплатно!", refSub:"Просто отправь ссылку подруге. Когда 3 человека перейдут по твоей ссылке, откроется безлимитный VIP и расклад на 3 карты навсегда!", invitedLbl:"Приглашено:", refBtn:"💌 Пригласить подругу в один клик", vipTitle:"👑 Мгновенный VIP ($1 USDT)", vipSub:"Или откройте безлимитный VIP и 3 карты прямо сейчас за 1 USDT (TRC20).", vipBtn:"✨ Активировать VIP ($1)", navTarot:"Таро", navVip:"Друзья и VIP", navShare:"Пригласить", up:"Прямое", rev:"Перевёрнутое", pos:["Прошлое","Настоящее","Будущее"], onePos:"Карта Ответа", adv:"🌟 Совет карт:" },
+      en: { brand:"Mystic Tarot 78", mainTitle:"✨ Rider-Waite Tarot (78 Cards)", mainSub:"Choose your topic and draw a card of destiny.", topLove:"❤️ Love", topMoney:"💰 Money", topFuture:"🔮 Future", topAdvice:"🌙 Daily Advice", sp1:"🃏 1 Card", sp3:"👑 3 Cards (VIP)", drawBtn:"🔮 Shuffle & Draw", shuffling:"✨ Shuffling 78 cards of destiny...", resTitle:"🌟 Your Reading", tapZoom:"🔍 Tap card to enlarge", shareBtn:"📤 Share with a Friend", refTitle:"🎁 Invite 3 Friends — Free VIP!", refSub:"Just send your link to a friend. When 3 friends open the app via your link, unlimited VIP & 3-card spreads unlock forever!", invitedLbl:"Invited:", refBtn:"💌 Invite Friend in 1 Click", vipTitle:"👑 Instant VIP ($1 USDT)", vipSub:"Or unlock unlimited VIP & 3-card spreads right now for 1 USDT.", vipBtn:"✨ Activate VIP ($1)", navTarot:"Tarot", navVip:"Friends & VIP", navShare:"Invite", up:"Upright", rev:"Reversed", pos:["Past","Present","Future"], onePos:"Answer Card", adv:"🌟 Card Advice:" },
+      tr: { brand:"Mistik Tarot 78", mainTitle:"✨ Rider-Waite Tarot (78 Kart)", mainSub:"Konunu seç ve kader kartını çek.", topLove:"❤️ Aşk", topMoney:"💰 Para", topFuture:"🔮 Gelecek", topAdvice:"🌙 Günün Mesajı", sp1:"🃏 1 Kart", sp3:"👑 3 Kart (VIP)", drawBtn:"🔮 Karıştır ve Kart Çek", shuffling:"✨ 78 kader kartı karıştırılıyor...", resTitle:"🌟 Falınız Hazır", tapZoom:"🔍 Büyütmek için karta dokun", shareBtn:"📤 Arkadaşınla Paylaş", refTitle:"🎁 3 Arkadaş Davet Et — Ücretsiz VIP!", refSub:"Linkini arkadaşına gönder. 3 kişi linkine tıklayıp uygulamaya girdiğinde sınırsız VIP ve 3 kart açılımı kalıcı açılır!", invitedLbl:"Davet edilen:", refBtn:"💌 Tek Tıkla Arkadaşını Davet Et", vipTitle:"👑 Anında VIP ($1 USDT)", vipSub:"Veya tek seferlik 1 USDT ile sınırsız VIP ve 3 kart açılımını hemen aç.", vipBtn:"✨ VIP Aktifleştir ($1)", navTarot:"Tarot", navVip:"Davet & VIP", navShare:"Davet Et", up:"Düz", rev:"Ters", pos:["Geçmiş","Şimdi","Gelecek"], onePos:"Cevap Kartı", adv:"🌟 Kartların Mesajı:" }
     };
 
     const MAJORS = [
@@ -278,8 +271,7 @@
 
     function getDailyUsage() {
       const k = "tarot_d_" + new Date().toISOString().slice(0, 10);
-      const max = 5 + (Number(currentUser.bonusDraws) || 0);
-      return { key: k, used: Number(localStorage.getItem(k) || 0), max: max };
+      return { key: k, used: Number(localStorage.getItem(k) || 0), max: 5 };
     }
 
     function updateQuotaBadge() {
@@ -295,10 +287,14 @@
       }
     }
 
+    function getPersonalRefLink() {
+      return currentUser.id && currentUser.id !== "guest" ? `${BOT_APP_URL}?startapp=ref_${currentUser.id}` : BOT_APP_URL;
+    }
+
     function applyLang() {
       const t = T[lang];
       document.getElementById("langLabel").textContent = lang.toUpperCase();
-      ["brandTitle","t_mainTitle","t_mainSub","t_topLove","t_topMoney","t_topFuture","t_topAdvice","t_drawBtn","t_shuffling","t_resTitle","t_tapZoom","t_shareBtn","t_refTitle","t_refSub","t_invitedLbl","t_refBtn","t_enterCodeLbl","t_applyCodeBtn","t_vipTitle","t_vipSub","t_vipBtn","t_navTarot","t_navVip","t_navShare"].forEach(id => {
+      ["brandTitle","t_mainTitle","t_mainSub","t_topLove","t_topMoney","t_topFuture","t_topAdvice","t_drawBtn","t_shuffling","t_resTitle","t_tapZoom","t_shareBtn","t_refTitle","t_refSub","t_invitedLbl","t_refBtn","t_vipTitle","t_vipSub","t_vipBtn","t_navTarot","t_navVip","t_navShare"].forEach(id => {
         const key = id === "brandTitle" ? "brand" : id.replace("t_", "");
         if (document.getElementById(id) && t[key]) document.getElementById(id).textContent = t[key];
       });
@@ -368,74 +364,28 @@
       fetch(DB_BASE + "/totalReadings.json", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state.totalReadings) }).catch(()=>{});
     }
 
-    function getShareMessage() {
-      const code = currentUser.id && currentUser.id !== "guest" ? currentUser.id : "";
-      if (lang === "tr") return `🔮 Mistik Tarot 78'e katıl!\n🎟️ Davet kodum: ${code}\n(Kodu girince +2 ücretsiz fal kazanırsın!)`;
-      if (lang === "en") return `🔮 Join Mystic Tarot 78!\n🎟️ My Invite ID Code: ${code}\n(Enter my code in VIP & Friends tab for +2 bonus readings!)`;
-      return `🔮 Узнай свою карту дня в Мистик Таро 78!\n🎟️ Мой реферальный ID-код: ${code}\n(Введи мой код во вкладке «Друзья и VIP» и получи +2 расклада в подарок!)`;
-    }
-
     function shareReading() {
-      const url = "https://" + "t" + ".me/share/url?url=" + encodeURIComponent(BOT_BASE_URL) + "&text=" + encodeURIComponent(lastShare + "\n\n🎟️ ID: " + currentUser.id);
+      const url = "https://" + "t" + ".me/share/url?url=" + encodeURIComponent(getPersonalRefLink()) + "&text=" + encodeURIComponent(lastShare);
       window.Telegram?.WebApp?.openTelegramLink ? window.Telegram.WebApp.openTelegramLink(url) : window.open(url, "_blank");
     }
     function shareBotLink() {
-      const url = "https://" + "t" + ".me/share/url?url=" + encodeURIComponent(BOT_BASE_URL) + "&text=" + encodeURIComponent(getShareMessage());
+      const url = "https://" + "t" + ".me/share/url?url=" + encodeURIComponent(getPersonalRefLink()) + "&text=" + encodeURIComponent("🔮 Узнай свою карту дня в Мистик Таро 78!");
       window.Telegram?.WebApp?.openTelegramLink ? window.Telegram.WebApp.openTelegramLink(url) : window.open(url, "_blank");
     }
-    function copyRefCode() {
-      navigator.clipboard?.writeText(currentUser.id);
-      alert("📋 ID Copied: " + currentUser.id);
-    }
-
-    async function redeemFriendCode() {
-      const raw = document.getElementById("friendCodeInput").value.trim().replace(/\D/g, "");
-      if (!raw) return alert("Enter friend's numeric Telegram ID!");
-      if (currentUser.id === "guest") return alert("Please open inside Telegram!");
-      if (raw === currentUser.id) return alert("You cannot use your own ID code!");
-      if (currentUser.referredBy) return alert("You already applied a referral code!");
-
-      try {
-        const invRes = await fetch(`${DB_BASE}/users/${raw}.json`);
-        const invData = await invRes.json();
-        if (!invData || !invData.id) return alert("ID not found! Ask your friend to open the bot first.");
-
-        currentUser.referredBy = raw;
-        currentUser.bonusDraws = (Number(currentUser.bonusDraws) || 0) + 2;
-        state.users[currentUser.id] = currentUser;
-
-        await fetch(`${DB_BASE}/users/${currentUser.id}.json`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ referredBy: raw, bonusDraws: currentUser.bonusDraws })
-        });
-
-        const newCount = (Number(invData.refCount) || 0) + 1;
-        const makeVip = newCount >= 3 ? true : !!invData.isVip;
-        if (state.users[raw]) {
-          state.users[raw].refCount = newCount;
-          state.users[raw].isVip = makeVip;
-        }
-
-        await fetch(`${DB_BASE}/users/${raw}.json`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ refCount: newCount, isVip: makeVip })
-        });
-
-        document.getElementById("friendCodeInput").value = "";
-        updateUserUI();
-        renderAdmin();
-        alert("✅ Code applied! You received +2 bonus readings!");
-      } catch (e) {
-        alert("Network error, please try again.");
-      }
-    }
+    function copyRefLink() { navigator.clipboard?.writeText(getPersonalRefLink()); alert("📋 Link Copied!"); }
 
     function switchView(id) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.getElementById(id).classList.add("active");
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.target === id));
+    }
+
+    function extractInviterId(tg, urlParams) {
+      let sp = tg?.initDataUnsafe?.start_param || urlParams.get("tgWebAppStartParam") || urlParams.get("startapp") || "";
+      if (!sp && tg?.initData) {
+        try { sp = new URLSearchParams(tg.initData).get("start_param") || ""; } catch(e) {}
+      }
+      return sp.startsWith("ref_") ? sp.replace("ref_", "").replace(/\D/g, "") : "";
     }
 
     async function initTelegramUserAndReferrals() {
@@ -456,6 +406,8 @@
         }
         if ((p.get("admin") || "").toLowerCase() === ADMIN_USERNAME.toLowerCase()) document.getElementById("adminBtn").style.display = "inline-block";
 
+        const inviterId = extractInviterId(tg, p);
+
         const data = await (await fetch(DB_BASE + ".json")).json();
         if (data) {
           if (data.usdtAddress) state.usdtAddress = data.usdtAddress;
@@ -468,10 +420,18 @@
           userSynced = true;
           const ex = state.users[currentUser.id];
           if (!ex) {
-            const nu = { id: currentUser.id, username: currentUser.username, firstName: currentUser.firstName, refCount: 0, isVip: false, referredBy: "", bonusDraws: 0, joinedAt: new Date().toLocaleString() };
+            const validInviter = (inviterId && inviterId !== currentUser.id) ? inviterId : "";
+            const nu = { id: currentUser.id, username: currentUser.username, firstName: currentUser.firstName, refCount: 0, isVip: false, referredBy: validInviter, joinedAt: new Date().toLocaleString() };
             state.users[currentUser.id] = nu;
             currentUser = Object.assign(currentUser, nu);
             await fetch(`${DB_BASE}/users/${currentUser.id}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(nu) });
+
+            if (validInviter && state.users[validInviter]) {
+              const inv = state.users[validInviter];
+              inv.refCount = (Number(inv.refCount) || 0) + 1;
+              if (inv.refCount >= 3) inv.isVip = true;
+              await fetch(`${DB_BASE}/users/${validInviter}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ refCount: inv.refCount, isVip: inv.isVip }) });
+            }
           } else {
             currentUser = Object.assign(currentUser, ex);
             if ((Number(currentUser.refCount) || 0) >= 3 && !currentUser.isVip) {
@@ -486,12 +446,11 @@
     }
 
     function updateUserUI() {
-      document.getElementById("myRefCodeBox").textContent = "ID: " + currentUser.id;
+      document.getElementById("myRefLinkBox").textContent = getPersonalRefLink();
       const cnt = Number(currentUser.refCount) || 0;
       document.getElementById("myRefCount").textContent = cnt;
       document.getElementById("refProgressFill").style.width = Math.min(100, (cnt / 3) * 100) + "%";
       document.getElementById("vipBadge").style.display = currentUser.isVip ? "inline-block" : "none";
-      if (currentUser.referredBy) document.getElementById("redeemBox").style.display = "none";
       updateQuotaBadge();
     }
 
