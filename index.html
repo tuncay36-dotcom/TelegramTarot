@@ -3,272 +3,158 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mystic Tarot 78 • Таро Прогноз</title>
-  <script>
-    (function() {
-      var s = document.createElement("script");
-      s.src = "https://" + "telegram.org" + "/js/telegram-web-app.js";
-      document.head.appendChild(s);
-    })();
-  </script>
+  <title>Mystic Tarot 78</title>
+  <script src="https://telegram.org"></script>
   <style>
-    :root {
-      --bg: #070312;
-      --card: rgba(22, 12, 48, 0.92);
-      --border: rgba(168, 85, 247, 0.42);
-      --gold: #fbbf24;
-      --purple: #a855f7;
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-      --green: #10b981;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 78px; overflow-x: hidden; }
-    
-    #starsCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-    .nebula {
-      position: fixed; inset: -20%; z-index: 0; pointer-events: none;
-      background: radial-gradient(circle at 25% 20%, rgba(168, 85, 247, 0.25), transparent 55%),
-                  radial-gradient(circle at 80% 75%, rgba(251, 191, 36, 0.16), transparent 55%);
-      animation: drift 14s ease-in-out infinite alternate;
-    }
-    @keyframes drift { from { transform: scale(1) rotate(0deg); } to { transform: scale(1.08) rotate(4deg); } }
-
-    .header, .view, .bottom-nav { position: relative; z-index: 2; }
-    .header {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(7, 3, 18, 0.92); backdrop-filter: blur(12px);
-      padding: 12px 14px; border-bottom: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .brand { font-size: 16px; font-weight: 800; color: var(--gold); text-shadow: 0 0 12px rgba(251, 191, 36, 0.5); display: flex; align-items: center; gap: 6px; }
-    .vip-tag { background: linear-gradient(90deg, #f59e0b, #fde047); color: #1f1102; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 6px; }
-    .pill-btn {
-      background: rgba(168, 85, 247, 0.22); border: 1px solid var(--border);
-      color: var(--text); padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
-    }
-    .admin-pill { border-color: var(--gold); color: var(--gold); background: rgba(251, 191, 36, 0.18); }
-
-    .view { display: none; padding: 12px; animation: fadeUp 0.3s ease; }
-    .view.active { display: block; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-
-    .card {
-      background: var(--card); backdrop-filter: blur(10px);
-      border: 1px solid var(--border); border-radius: 18px; padding: 15px; margin-bottom: 14px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    }
-    .card.gold-glow { border: 1.5px solid var(--gold); box-shadow: 0 0 24px rgba(251, 191, 36, 0.22); }
-    .title { font-size: 16px; font-weight: 800; color: var(--gold); margin-bottom: 6px; }
-    .sub { font-size: 12px; color: var(--muted); line-height: 1.45; margin-bottom: 12px; }
-
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .opt-btn {
-      background: rgba(12, 6, 30, 0.9); border: 1px solid var(--border);
-      color: var(--text); padding: 11px 8px; border-radius: 12px; font-size: 12px; font-weight: 700;
-      cursor: pointer; text-align: center; transition: transform 0.15s, border-color 0.2s;
-    }
-    .opt-btn.active { border: 1.5px solid var(--gold); background: rgba(251, 191, 36, 0.16); color: var(--gold); box-shadow: 0 0 12px rgba(251, 191, 36, 0.25); }
-
-    .btn {
-      width: 100%; padding: 13px; border: none; border-radius: 13px;
-      font-weight: 800; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
-    }
-    .btn-gold { background: linear-gradient(90deg, #f59e0b, #fde047, #f59e0b); background-size: 200%; color: #1f1102; animation: shine 3s linear infinite; }
-    @keyframes shine { to { background-position: 200% center; } }
-    .btn-purple { background: linear-gradient(90deg, #7e22ce, #a855f7); color: #fff; }
-    .btn-green { background: var(--green); color: #042f1e; }
-    .btn-sm { padding: 6px 10px; font-size: 11px; width: auto; border-radius: 8px; }
-
-    .shuffle-box { display: none; text-align: center; padding: 28px 10px; }
-    .orb {
-      width: 74px; height: 74px; margin: 0 auto 14px; border-radius: 50%;
-      background: radial-gradient(circle, #fde047, #a855f7, transparent 70%);
-      box-shadow: 0 0 32px #a855f7, 0 0 54px #fbbf24;
-      animation: pulseOrb 0.85s infinite alternate;
-    }
-    @keyframes pulseOrb { from { transform: scale(0.85) rotate(0deg); } to { transform: scale(1.18) rotate(180deg); } }
-
-    .cards-stage { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 14px 0; perspective: 1200px; }
-    .flip-wrap.single-big { width: 215px; height: 375px; }
-    .flip-wrap.triple-big { width: calc(33.33% - 7px); min-width: 102px; max-width: 145px; height: 235px; }
-
-    .flip-wrap { cursor: pointer; }
-    .flip-inner {
-      position: relative; width: 100%; height: 100%; text-align: center;
-      transition: transform 0.85s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      transform-style: preserve-3d;
-    }
-    .flip-wrap.flipped .flip-inner { transform: rotateY(180deg); }
-    .card-face {
-      position: absolute; inset: 0; backface-visibility: hidden; border-radius: 14px;
-      border: 2.5px solid var(--gold); overflow: hidden; display: flex; flex-direction: column;
-    }
-    .card-back {
-      background: radial-gradient(circle, #3b177d 0%, #140730 100%);
-      align-items: center; justify-content: center; font-size: 38px;
-      box-shadow: 0 0 22px rgba(168, 85, 247, 0.5);
-    }
-    .card-front {
-      background: #120829; transform: rotateY(180deg);
-      box-shadow: 0 8px 26px rgba(251, 191, 36, 0.35);
-    }
-    .card-top-bar {
-      background: rgba(11, 5, 28, 0.92); color: var(--gold);
-      font-size: 9px; font-weight: 800; padding: 3px 4px; text-transform: uppercase;
-      border-bottom: 1px solid rgba(251, 191, 36, 0.35); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .card-art-wrap { flex: 1; position: relative; width: 100%; overflow: hidden; background: #1e1042; }
-    .card-art { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .card-art.rev { transform: rotate(180deg); }
-    .card-bottom-bar { background: rgba(11, 5, 28, 0.94); padding: 4px; border-top: 1px solid rgba(251, 191, 36, 0.35); }
-    .c-name { font-size: 11px; font-weight: 800; color: #fff; line-height: 1.15; }
-    .single-big .c-name { font-size: 14px; }
-    .c-orient { font-size: 9px; color: var(--gold); font-weight: 700; margin-top: 1px; }
-
-    .zoom-modal {
-      position: fixed; inset: 0; z-index: 999; background: rgba(4, 2, 12, 0.94);
-      display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
-    }
-    .zoom-modal img {
-      max-width: 88vw; max-height: 72vh; border-radius: 16px; border: 3px solid var(--gold);
-      box-shadow: 0 0 36px rgba(251, 191, 36, 0.45);
-    }
-
-    .reading-box { background: rgba(8, 4, 20, 0.92); border: 1px solid var(--border); border-radius: 12px; padding: 13px; font-size: 13px; line-height: 1.55; }
-    .r-item { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed rgba(168, 85, 247, 0.3); }
-    .r-item:last-child { border: none; margin: 0; padding: 0; }
-
-    .input { width: 100%; background: #080414; border: 1px solid var(--border); color: var(--text); padding: 11px; border-radius: 10px; font-size: 13px; margin-bottom: 10px; outline: none; }
-    .wallet-box { background: #080414; border: 1px solid var(--gold); border-radius: 10px; padding: 10px; font-family: monospace; font-size: 11px; color: var(--gold); word-break: break-all; text-align: center; cursor: pointer; margin: 8px 0; }
-
-    .progress-bar { width: 100%; height: 10px; background: #080414; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); margin: 8px 0; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, #a855f7, #fbbf24); width: 0%; transition: width 0.4s; }
-
-    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
-    .stat-box { background: #080414; border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; text-align: center; }
-    .stat-num { font-size: 16px; font-weight: 800; color: var(--gold); }
-    .stat-lbl { font-size: 10px; color: var(--muted); }
-
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
-      background: rgba(7, 3, 18, 0.95); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(3, 1fr); height: 64px;
-    }
-    .nav-btn { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; gap: 3px; cursor: pointer; font-weight: 700; }
-    .nav-btn.active { color: var(--gold); }
+    :root { --bg:#070312; --card:rgba(22,12,48,.92); --border:rgba(168,85,247,.42); --gold:#fbbf24; --purple:#a855f7; --text:#f8fafc; --muted:#cbd5e1; --green:#10b981; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    body { background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:76px; overflow-x:hidden; }
+    #starsCanvas { position:fixed; inset:0; z-index:0; pointer-events:none; }
+    .nebula { position:fixed; inset:-20%; z-index:0; pointer-events:none; background:radial-gradient(circle at 25% 20%,rgba(168,85,247,.25),transparent 55%),radial-gradient(circle at 80% 75%,rgba(251,191,36,.16),transparent 55%); }
+    .header,.view,.bottom-nav { position:relative; z-index:2; }
+    .header { position:sticky; top:0; z-index:50; background:rgba(7,3,18,.92); backdrop-filter:blur(12px); padding:12px 14px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+    .brand { font-size:16px; font-weight:800; color:var(--gold); display:flex; align-items:center; gap:6px; }
+    .vip-tag { background:linear-gradient(90deg,#f59e0b,#fde047); color:#1f1102; font-size:10px; font-weight:900; padding:2px 6px; border-radius:6px; }
+    .pill-btn { background:rgba(168,85,247,.22); border:1px solid var(--border); color:var(--text); padding:5px 10px; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer; }
+    .admin-pill { border-color:var(--gold); color:var(--gold); background:rgba(251,191,36,.18); }
+    .view { display:none; padding:12px; }
+    .view.active { display:block; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:15px; margin-bottom:14px; }
+    .card.gold-glow { border:1.5px solid var(--gold); box-shadow:0 0 22px rgba(251,191,36,.2); }
+    .title { font-size:16px; font-weight:800; color:var(--gold); margin-bottom:6px; }
+    .sub { font-size:12px; color:var(--muted); line-height:1.45; margin-bottom:12px; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+    .opt-btn { background:rgba(12,6,30,.9); border:1px solid var(--border); color:var(--text); padding:11px 8px; border-radius:12px; font-size:12px; font-weight:700; cursor:pointer; text-align:center; }
+    .opt-btn.active { border:1.5px solid var(--gold); background:rgba(251,191,36,.16); color:var(--gold); }
+    .btn { width:100%; padding:13px; border:none; border-radius:13px; font-weight:800; font-size:14px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; }
+    .btn-gold { background:linear-gradient(90deg,#f59e0b,#fde047,#f59e0b); color:#1f1102; }
+    .btn-purple { background:linear-gradient(90deg,#7e22ce,#a855f7); color:#fff; }
+    .btn-green { background:var(--green); color:#042f1e; }
+    .btn-sm { padding:6px 10px; font-size:11px; width:auto; border-radius:8px; }
+    .shuffle-box { display:none; text-align:center; padding:26px 10px; }
+    .orb { width:70px; height:70px; margin:0 auto 12px; border-radius:50%; background:radial-gradient(circle,#fde047,#a855f7,transparent 70%); animation:pulse .8s infinite alternate; }
+    @keyframes pulse { from { transform:scale(.85); } to { transform:scale(1.15); } }
+    .cards-stage { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:14px 0; perspective:1200px; }
+    .flip-wrap.single-big { width:215px; height:375px; }
+    .flip-wrap.triple-big { width:calc(33.33% - 7px); min-width:102px; max-width:145px; height:235px; }
+    .flip-wrap { cursor:pointer; }
+    .flip-inner { position:relative; width:100%; height:100%; text-align:center; transition:transform .8s; transform-style:preserve-3d; }
+    .flip-wrap.flipped .flip-inner { transform:rotateY(180deg); }
+    .card-face { position:absolute; inset:0; backface-visibility:hidden; border-radius:14px; border:2.5px solid var(--gold); overflow:hidden; display:flex; flex-direction:column; }
+    .card-back { background:radial-gradient(circle,#3b177d,#140730); align-items:center; justify-content:center; font-size:38px; }
+    .card-front { background:#120829; transform:rotateY(180deg); }
+    .card-top-bar { background:rgba(11,5,28,.92); color:var(--gold); font-size:9px; font-weight:800; padding:3px 4px; text-transform:uppercase; }
+    .card-art-wrap { flex:1; width:100%; overflow:hidden; background:#1e1042; }
+    .card-art { width:100%; height:100%; object-fit:cover; display:block; }
+    .card-art.rev { transform:rotate(180deg); }
+    .card-bottom-bar { background:rgba(11,5,28,.94); padding:4px; }
+    .c-name { font-size:11px; font-weight:800; color:#fff; }
+    .single-big .c-name { font-size:14px; }
+    .c-orient { font-size:9px; color:var(--gold); font-weight:700; }
+    .zoom-modal { position:fixed; inset:0; z-index:999; background:rgba(4,2,12,.94); display:none; flex-direction:column; align-items:center; justify-content:center; padding:16px; }
+    .zoom-modal img { max-width:88vw; max-height:72vh; border-radius:16px; border:3px solid var(--gold); }
+    .reading-box { background:rgba(8,4,20,.92); border:1px solid var(--border); border-radius:12px; padding:13px; font-size:13px; line-height:1.55; }
+    .r-item { margin-bottom:10px; padding-bottom:10px; border-bottom:1px dashed rgba(168,85,247,.3); }
+    .r-item:last-child { border:none; margin:0; padding:0; }
+    .input { width:100%; background:#080414; border:1px solid var(--border); color:var(--text); padding:11px; border-radius:10px; font-size:13px; margin-bottom:10px; outline:none; }
+    .wallet-box { background:#080414; border:1px solid var(--gold); border-radius:10px; padding:10px; font-family:monospace; font-size:11px; color:var(--gold); word-break:break-all; text-align:center; cursor:pointer; margin:8px 0; }
+    .progress-bar { width:100%; height:10px; background:#080414; border-radius:8px; overflow:hidden; border:1px solid var(--border); margin:8px 0; }
+    .progress-fill { height:100%; background:linear-gradient(90deg,#a855f7,#fbbf24); width:0%; }
+    .stat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:10px 0; }
+    .stat-box { background:#080414; border:1px solid var(--border); border-radius:10px; padding:8px 4px; text-align:center; }
+    .stat-num { font-size:16px; font-weight:800; color:var(--gold); }
+    .stat-lbl { font-size:10px; color:var(--muted); }
+    .bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:50; background:rgba(7,3,18,.95); border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(3,1fr); height:64px; }
+    .nav-btn { background:none; border:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:11px; gap:3px; cursor:pointer; font-weight:700; }
+    .nav-btn.active { color:var(--gold); }
   </style>
 </head>
 <body>
   <canvas id="starsCanvas"></canvas>
   <div class="nebula"></div>
-
   <div id="zoomModal" class="zoom-modal" onclick="this.style.display='none'">
     <img id="zoomImg" src="" />
-    <div id="zoomCaption" style="color:var(--gold); font-weight:800; font-size:16px; margin-top:12px; text-align:center;"></div>
-    <div style="color:var(--muted); font-size:12px; margin-top:4px;">Tap anywhere to close</div>
+    <div id="zoomCaption" style="color:var(--gold);font-weight:800;font-size:16px;margin-top:12px;text-align:center;"></div>
   </div>
-
   <header class="header">
     <div class="brand">🔮 <span id="brandTitle">Мистик Таро 78</span> <span id="vipBadge" class="vip-tag" style="display:none;">VIP</span></div>
-    <div style="display:flex; gap:6px;">
+    <div style="display:flex;gap:6px;">
       <button id="adminBtn" class="pill-btn admin-pill" style="display:none;" onclick="switchView('adminView')">🛡️ Admin</button>
       <button class="pill-btn" onclick="cycleLang()">🌐 <span id="langLabel">RU</span></button>
     </div>
   </header>
-
-  <!-- 1. TAROT VIEW -->
   <div id="tarotView" class="view active">
     <div class="card gold-glow">
-      <div class="title" id="t_mainTitle">✨ Классическое Таро Уэйта (78 Карт)</div>
-      <div class="sub" id="t_mainSub">Выберите сферу жизни и откройте оригинальные карты Таро в высоком качестве.</div>
-
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <div class="title" id="t_mainTitle" style="margin:0;">✨ Таро Уэйта (78 Карт)</div>
+        <span id="dailyQuotaBadge" style="font-size:11px;background:rgba(16,185,129,.18);color:var(--green);padding:3px 8px;border-radius:8px;font-weight:800;">3 / 3</span>
+      </div>
+      <div class="sub" id="t_mainSub">Выберите сферу жизни и вытяните карту судьбы.</div>
       <div class="grid2">
         <button class="opt-btn active" data-topic="love" onclick="selectTopic('love')" id="t_topLove">❤️ Любовь</button>
         <button class="opt-btn" data-topic="money" onclick="selectTopic('money')" id="t_topMoney">💰 Деньги</button>
         <button class="opt-btn" data-topic="future" onclick="selectTopic('future')" id="t_topFuture">🔮 Будущее</button>
         <button class="opt-btn" data-topic="advice" onclick="selectTopic('advice')" id="t_topAdvice">🌙 Совет Дня</button>
       </div>
-
       <div class="grid2">
         <button class="opt-btn active" id="sp1Btn" onclick="selectSpread(1)">🃏 1 Карта</button>
-        <button class="opt-btn" id="sp3Btn" onclick="selectSpread(3)">👑 3 Карты</button>
+        <button class="opt-btn" id="sp3Btn" onclick="selectSpread(3)">👑 3 Карты (VIP)</button>
       </div>
-
       <button class="btn btn-gold" onclick="startShuffle()" id="t_drawBtn">🔮 Перемешать и Вытянуть</button>
     </div>
-
     <div id="shuffleBox" class="card shuffle-box">
       <div class="orb"></div>
-      <div style="color:var(--gold); font-weight:800; font-size:14px;" id="t_shuffling">✨ Тасуем 78 карт судьбы...</div>
+      <div style="color:var(--gold);font-weight:800;font-size:14px;" id="t_shuffling">✨ Тасуем 78 карт судьбы...</div>
     </div>
-
     <div id="resultCard" class="card gold-glow" style="display:none;">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
         <div class="title" id="t_resTitle" style="margin:0;">🌟 Ваш расклад готов</div>
-        <span style="font-size:11px; color:var(--muted);" id="t_tapZoom">🔍 Нажмите на карту</span>
+        <span style="font-size:11px;color:var(--muted);" id="t_tapZoom">🔍 Нажмите на карту</span>
       </div>
       <div id="cardsStage" class="cards-stage"></div>
       <div id="readingBox" class="reading-box"></div>
       <button class="btn btn-purple" style="margin-top:12px;" onclick="shareReading()" id="t_shareBtn">📤 Поделиться с другом</button>
     </div>
   </div>
-
-  <!-- 2. REAL TELEGRAM ID REFERRAL & VIP VIEW -->
   <div id="vipView" class="view">
     <div class="card gold-glow">
       <div class="title" id="t_refTitle">🎁 Реферальная программа (ID)</div>
-      <div class="sub" id="t_refSub">Пригласите 3 реальных друзей по вашей персональной ссылке Telegram и получите VIP-статус бесплатно навсегда!</div>
-
-      <div style="background:#080414; border:1px solid var(--border); border-radius:10px; padding:10px; font-size:12px; margin-bottom:8px;">
+      <div class="sub" id="t_refSub">Пригласите 3 реальных друзей по ссылке Telegram и получите безлимитный VIP и расклад на 3 карты навсегда!</div>
+      <div style="background:#080414;border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12px;margin-bottom:8px;">
         <div>🆔 Telegram ID: <b id="myTgIdDisplay" style="color:var(--gold);">-</b></div>
-        <div style="margin-top:4px;">👥 <span id="t_invitedLbl">Приглашено друзей:</span> <b id="myRefCount" style="color:var(--green);">0</b> / 3</div>
+        <div style="margin-top:4px;">👥 <span id="t_invitedLbl">Приглашено:</span> <b id="myRefCount" style="color:var(--green);">0</b> / 3</div>
         <div class="progress-bar"><div id="refProgressFill" class="progress-fill"></div></div>
       </div>
-
       <div class="wallet-box" id="myRefLinkBox" onclick="copyRefLink()">https://t.me</div>
       <button class="btn btn-purple" onclick="shareBotLink()" id="t_refBtn">💌 Пригласить друга в Telegram</button>
     </div>
-
     <div class="card">
       <div class="title" id="t_vipTitle">👑 Мгновенный VIP ($1 USDT)</div>
-      <div class="sub" id="t_vipSub">Или активируйте VIP прямо сейчас без ожидания за 1 USDT (TRC20).</div>
+      <div class="sub" id="t_vipSub">Или откройте безлимитный VIP и 3 карты прямо сейчас за 1 USDT (TRC20).</div>
       <div class="wallet-box" id="userWalletDisplay" onclick="copyWallet()">Set USDT (TRC20) in Admin</div>
       <input type="text" id="vipTxInput" class="input" placeholder="TXID / Хэш оплаты (1 USDT TRC20)" />
       <button class="btn btn-gold" onclick="submitVipRequest()" id="t_vipBtn">✨ Активировать VIP ($1)</button>
     </div>
   </div>
-
-  <!-- 3. ADMIN VIEW (@Tuncay3615) -->
   <div id="adminView" class="view">
     <div class="card gold-glow">
       <div class="title">🛡️ Owner Admin (@Tuncay3615)</div>
       <div class="stat-grid">
-        <div class="stat-box"><div class="stat-num" id="statUsers">0</div><div class="stat-lbl">Real TG Users</div></div>
+        <div class="stat-box"><div class="stat-num" id="statUsers">0</div><div class="stat-lbl">Users</div></div>
         <div class="stat-box"><div class="stat-num" id="statReadings">0</div><div class="stat-lbl">Readings</div></div>
         <div class="stat-box"><div class="stat-num" id="statVipReqs">0</div><div class="stat-lbl">VIP Reqs</div></div>
       </div>
       <input type="text" id="adminWalletInput" class="input" placeholder="USDT (TRC20) Address" />
       <button class="btn btn-green" onclick="saveWallet()">💾 Save Wallet</button>
     </div>
-
-    <div class="card">
-      <div class="title">👥 Real Telegram Users & Referrals</div>
-      <div id="adminUsersList" style="max-height:220px; overflow-y:auto;"></div>
-    </div>
-
-    <div class="card">
-      <div class="title">👑 VIP Payment Requests</div>
-      <div id="adminVipList"></div>
-    </div>
+    <div class="card"><div class="title">👥 Users & Referrals</div><div id="adminUsersList" style="max-height:200px;overflow-y:auto;"></div></div>
+    <div class="card"><div class="title">👑 VIP Requests</div><div id="adminVipList"></div></div>
   </div>
-
   <nav class="bottom-nav">
     <button class="nav-btn active" data-target="tarotView" onclick="switchView('tarotView')"><span style="font-size:19px;">🔮</span><span id="t_navTarot">Таро</span></button>
     <button class="nav-btn" data-target="vipView" onclick="switchView('vipView')"><span style="font-size:19px;">🎁</span><span id="t_navVip">Друзья и VIP</span></button>
     <button class="nav-btn" onclick="shareBotLink()"><span style="font-size:19px;">📤</span><span id="t_navShare">Пригласить</span></button>
   </nav>
-
   <script>
     const ADMIN_USERNAME = "Tuncay3615";
     const BOT_USERNAME = "MysticTarot78Bot";
@@ -281,18 +167,14 @@
       let w, h, stars = [];
       function resize() {
         w = c.width = window.innerWidth; h = c.height = window.innerHeight;
-        stars = Array.from({ length: 65 }, () => ({
-          x: Math.random() * w, y: Math.random() * h,
-          r: Math.random() * 1.6 + 0.4, s: Math.random() * 0.4 + 0.15, a: Math.random()
-        }));
+        stars = Array.from({ length: 65 }, () => ({ x: Math.random()*w, y: Math.random()*h, r: Math.random()*1.6+0.4, s: Math.random()*0.4+0.15, a: Math.random() }));
       }
       function draw() {
         ctx.clearRect(0, 0, w, h);
         stars.forEach(st => {
-          st.y -= st.s; if (st.y < 0) st.y = h;
-          st.a += 0.03;
-          ctx.fillStyle = `rgba(253, 224, 71, ${0.35 + Math.abs(Math.sin(st.a)) * 0.65})`;
-          ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+          st.y -= st.s; if (st.y < 0) st.y = h; st.a += 0.03;
+          ctx.fillStyle = `rgba(253,224,71,${0.35 + Math.abs(Math.sin(st.a))*0.65})`;
+          ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI*2); ctx.fill();
         });
         requestAnimationFrame(draw);
       }
@@ -300,13 +182,13 @@
     })();
 
     let lang = "ru", topic = "love", spread = 1, lastShare = "";
-    let currentUser = { id: "guest", username: "", firstName: "Guest", refCount: 0, isVip: false, referredBy: "" };
+    let currentUser = { id: "guest", username: "", firstName: "Guest", refCount: 0, isVip: false };
     let state = { usdtAddress: "Set USDT (TRC20) in Admin", totalReadings: 0, users: {}, vipRequests: {} };
 
     const T = {
-      ru: { brand: "Мистик Таро 78", mainTitle: "✨ Классическое Таро Уэйта (78 Карт)", mainSub: "Выберите сферу жизни и откройте оригинальные карты Таро в высоком качестве.", topLove: "❤️ Любовь", topMoney: "💰 Деньги", topFuture: "🔮 Будущее", topAdvice: "🌙 Совет Дня", sp1: "🃏 1 Карта", sp3: "👑 3 Карты", drawBtn: "🔮 Перемешать и Вытянуть", shuffling: "✨ Тасуем 78 карт судьбы...", resTitle: "🌟 Ваш расклад готов", tapZoom: "🔍 Нажмите на карту", shareBtn: "📤 Поделиться с другом", refTitle: "🎁 Реферальная программа (ID)", refSub: "Пригласите 3 реальных друзей по вашей персональной ссылке Telegram и получите VIP-статус бесплатно навсегда!", invitedLbl: "Приглашено друзей:", refBtn: "💌 Пригласить друга в Telegram", vipTitle: "👑 Мгновенный VIP ($1 USDT)", vipSub: "Или активируйте VIP прямо сейчас без ожидания за 1 USDT (TRC20).", vipBtn: "✨ Активировать VIP ($1)", navTarot: "Таро", navVip: "Друзья и VIP", navShare: "Пригласить", up: "Прямое", rev: "Перевёрнутое", pos: ["Прошлое", "Настоящее", "Будущее"], onePos: "Карта Ответа", adv: "🌟 Совет карт:" },
-      en: { brand: "Mystic Tarot 78", mainTitle: "✨ Classic Rider-Waite Tarot (78 Cards)", mainSub: "Choose your topic and reveal high-resolution classic Tarot illustrations.", topLove: "❤️ Love", topMoney: "💰 Money", topFuture: "🔮 Future", topAdvice: "🌙 Daily Advice", sp1: "🃏 1 Card", sp3: "👑 3 Cards", drawBtn: "🔮 Shuffle & Draw", shuffling: "✨ Shuffling 78 cards of destiny...", resTitle: "🌟 Your Reading", tapZoom: "🔍 Tap card to enlarge", shareBtn: "📤 Share with a Friend", refTitle: "🎁 Real Telegram ID Referrals", refSub: "Invite 3 real friends using your personal Telegram ID link and unlock permanent VIP for free!", invitedLbl: "Friends invited:", refBtn: "💌 Invite Friend via Telegram", vipTitle: "👑 Instant VIP ($1 USDT)", vipSub: "Or unlock permanent VIP immediately for 1 USDT (TRC20).", vipBtn: "✨ Activate VIP ($1)", navTarot: "Tarot", navVip: "Friends & VIP", navShare: "Invite", up: "Upright", rev: "Reversed", pos: ["Past", "Present", "Future"], onePos: "Answer Card", adv: "🌟 Card Advice:" },
-      tr: { brand: "Mistik Tarot 78", mainTitle: "✨ Klasik Rider-Waite Tarot (78 Kart)", mainSub: "Konunu seç ve yüksek kaliteli orijinal Tarot kartlarını aç.", topLove: "❤️ Aşk", topMoney: "💰 Para", topFuture: "🔮 Gelecek", topAdvice: "🌙 Günün Mesajı", sp1: "🃏 1 Kart", sp3: "👑 3 Kart", drawBtn: "🔮 Karıştır ve Kart Çek", shuffling: "✨ 78 kader kartı karıştırılıyor...", resTitle: "🌟 Falınız Hazır", tapZoom: "🔍 Büyütmek için karta dokun", shareBtn: "📤 Arkadaşınla Paylaş", refTitle: "🎁 Gerçek Telegram ID Referans", refSub: "Kişisel Telegram ID davet linkinle 3 gerçek arkadaşını çağır, ömür boyu VIP'yi ücretsiz kazan!", invitedLbl: "Davet edilen arkadaş:", refBtn: "💌 Telegram'da Arkadaşını Davet Et", vipTitle: "👑 Anında VIP ($1 USDT)", vipSub: "Veya beklemeden tek seferlik 1 USDT ile hemen VIP olun.", vipBtn: "✨ VIP Aktifleştir ($1)", navTarot: "Tarot", navVip: "Davet & VIP", navShare: "Davet Et", up: "Düz", rev: "Ters", pos: ["Geçmiş", "Şimdi", "Gelecek"], onePos: "Cevap Kartı", adv: "🌟 Kartların Mesajı:" }
+      ru: { brand:"Мистик Таро 78", mainTitle:"✨ Таро Уэйта (78 Карт)", mainSub:"Выберите сферу жизни и вытяните карту судьбы.", topLove:"❤️ Любовь", topMoney:"💰 Деньги", topFuture:"🔮 Будущее", topAdvice:"🌙 Совет Дня", sp1:"🃏 1 Карта", sp3:"👑 3 Карты (VIP)", drawBtn:"🔮 Перемешать и Вытянуть", shuffling:"✨ Тасуем 78 карт судьбы...", resTitle:"🌟 Ваш расклад готов", tapZoom:"🔍 Нажмите на карту", shareBtn:"📤 Поделиться с другом", refTitle:"🎁 Реферальная программа (ID)", refSub:"Пригласите 3 реальных друзей по ссылке Telegram и получите безлимитный VIP и расклад на 3 карты навсегда!", invitedLbl:"Приглашено:", refBtn:"💌 Пригласить друга в Telegram", vipTitle:"👑 Мгновенный VIP ($1 USDT)", vipSub:"Или откройте безлимитный VIP и 3 карты прямо сейчас за 1 USDT (TRC20).", vipBtn:"✨ Активировать VIP ($1)", navTarot:"Таро", navVip:"Друзья и VIP", navShare:"Пригласить", up:"Прямое", rev:"Перевёрнутое", pos:["Прошлое","Настоящее","Будущее"], onePos:"Карта Ответа", adv:"🌟 Совет карт:" },
+      en: { brand:"Mystic Tarot 78", mainTitle:"✨ Rider-Waite Tarot (78 Cards)", mainSub:"Choose your topic and draw a card of destiny.", topLove:"❤️ Love", topMoney:"💰 Money", topFuture:"🔮 Future", topAdvice:"🌙 Daily Advice", sp1:"🃏 1 Card", sp3:"👑 3 Cards (VIP)", drawBtn:"🔮 Shuffle & Draw", shuffling:"✨ Shuffling 78 cards of destiny...", resTitle:"🌟 Your Reading", tapZoom:"🔍 Tap card to enlarge", shareBtn:"📤 Share with a Friend", refTitle:"🎁 Real Telegram ID Referrals", refSub:"Invite 3 real friends via your Telegram link and unlock unlimited VIP & 3-card spreads forever!", invitedLbl:"Invited:", refBtn:"💌 Invite Friend via Telegram", vipTitle:"👑 Instant VIP ($1 USDT)", vipSub:"Or unlock unlimited VIP & 3-card spreads right now for 1 USDT.", vipBtn:"✨ Activate VIP ($1)", navTarot:"Tarot", navVip:"Friends & VIP", navShare:"Invite", up:"Upright", rev:"Reversed", pos:["Past","Present","Future"], onePos:"Answer Card", adv:"🌟 Card Advice:" },
+      tr: { brand:"Mistik Tarot 78", mainTitle:"✨ Rider-Waite Tarot (78 Kart)", mainSub:"Konunu seç ve kader kartını çek.", topLove:"❤️ Aşk", topMoney:"💰 Para", topFuture:"🔮 Gelecek", topAdvice:"🌙 Günün Mesajı", sp1:"🃏 1 Kart", sp3:"👑 3 Kart (VIP)", drawBtn:"🔮 Karıştır ve Kart Çek", shuffling:"✨ 78 kader kartı karıştırılıyor...", resTitle:"🌟 Falınız Hazır", tapZoom:"🔍 Büyütmek için karta dokun", shareBtn:"📤 Arkadaşınla Paylaş", refTitle:"🎁 Gerçek Telegram ID Referans", refSub:"Kişisel Telegram davet linkinle 3 gerçek arkadaşını çağır, sınırsız VIP ve 3 kart açılımını ücretsiz kazan!", invitedLbl:"Davet edilen:", refBtn:"💌 Telegram'da Arkadaşını Davet Et", vipTitle:"👑 Anında VIP ($1 USDT)", vipSub:"Veya tek seferlik 1 USDT ile sınırsız VIP ve 3 kart açılımını hemen aç.", vipBtn:"✨ VIP Aktifleştir ($1)", navTarot:"Tarot", navVip:"Davet & VIP", navShare:"Davet Et", up:"Düz", rev:"Ters", pos:["Geçmiş","Şimdi","Gelecek"], onePos:"Cevap Kartı", adv:"🌟 Kartların Mesajı:" }
     };
 
     const MAJORS = [
@@ -365,22 +247,41 @@
     })));
 
     const CTX = {
-      love: { ru: "В личной жизни:", en: "In love:", tr: "Aşk hayatında:" },
-      money: { ru: "В финансах и работе:", en: "In money & career:", tr: "Para ve kariyerde:" },
-      future: { ru: "В ближайшем будущем:", en: "In near future:", tr: "Yakın gelecekte:" },
-      advice: { ru: "Подсказка Вселенной:", en: "Universe says:", tr: "Evrenin mesajı:" }
+      love: { ru:"В личной жизни:", en:"In love:", tr:"Aşk hayatında:" },
+      money: { ru:"В финансах и работе:", en:"In money & career:", tr:"Para ve kariyerde:" },
+      future: { ru:"В ближайшем будущем:", en:"In near future:", tr:"Yakın gelecekte:" },
+      advice: { ru:"Подсказка Вселенной:", en:"Universe says:", tr:"Evrenin mesajı:" }
+    };
+    const TIPS = {
+      ru: ["Доверьтесь интуиции сегодня.","Ждите приятную весть в течение 48 часов.","Смелый шаг принесёт удачу.","Сохраняйте спокойствие и гармонию."],
+      en: ["Trust your intuition today.","Expect good news within 48 hours.","A bold step brings luck.","Stay calm and centered."],
+      tr: ["Bugün sezgilerine güven.","48 saat içinde güzel bir haber bekle.","Cesur bir adım şans getirecek.","İç huzurunu koru."]
     };
 
-    const TIPS = {
-      ru: ["Доверьтесь интуиции сегодня.", "Ждите приятную весть в течение 48 часов.", "Смелый шаг принесёт удачу.", "Сохраняйте спокойствие и гармонию."],
-      en: ["Trust your intuition today.", "Expect good news within 48 hours.", "A bold step brings luck.", "Stay calm and centered."],
-      tr: ["Bugün sezgilerine güven.", "48 saat içinde güzel bir haber bekle.", "Cesur bir adım şans getirecek.", "İç huzurunu koru."]
-    };
+    function isVipOrAdmin() {
+      const p = new URLSearchParams(window.location.search);
+      return currentUser.isVip || (currentUser.username || "").toLowerCase() === "@" + ADMIN_USERNAME.toLowerCase() || (p.get("admin") || "").toLowerCase() === ADMIN_USERNAME.toLowerCase();
+    }
+
+    function getDailyUsage() {
+      const k = "tarot_d_" + new Date().toISOString().slice(0, 10);
+      return { key: k, used: Number(localStorage.getItem(k) || 0) };
+    }
+
+    function updateQuotaBadge() {
+      const b = document.getElementById("dailyQuotaBadge");
+      if (isVipOrAdmin()) {
+        b.textContent = "👑 VIP ∞";
+        b.style.color = "var(--gold)";
+        b.style.background = "rgba(251,191,36,.18)";
+      } else {
+        const rem = Math.max(0, 3 - getDailyUsage().used);
+        b.textContent = `${rem} / 3`;
+      }
+    }
 
     function getPersonalRefLink() {
-      return currentUser.id && currentUser.id !== "guest"
-        ? `${BOT_BASE_URL}?startapp=ref_${currentUser.id}`
-        : BOT_BASE_URL;
+      return currentUser.id && currentUser.id !== "guest" ? `${BOT_BASE_URL}?startapp=ref_${currentUser.id}` : BOT_BASE_URL;
     }
 
     function applyLang() {
@@ -406,19 +307,26 @@
     }
 
     function startShuffle() {
+      const vip = isVipOrAdmin();
+      const q = getDailyUsage();
+      if (!vip && (spread === 3 || q.used >= 3)) {
+        switchView("vipView");
+        return;
+      }
+      if (!vip) {
+        localStorage.setItem(q.key, String(q.used + 1));
+        updateQuotaBadge();
+      }
       document.getElementById("resultCard").style.display = "none";
-      const sb = document.getElementById("shuffleBox");
-      sb.style.display = "block";
-      setTimeout(() => { sb.style.display = "none"; drawTarot(); }, 1050);
+      document.getElementById("shuffleBox").style.display = "block";
+      setTimeout(() => { document.getElementById("shuffleBox").style.display = "none"; drawTarot(); }, 1000);
     }
 
     function drawTarot() {
       const t = T[lang], pool = [...DECK], drawn = [];
       const rnd = new Uint32Array(8);
       window.crypto.getRandomValues(rnd);
-      for (let i = 0; i < spread; i++) {
-        drawn.push({ card: pool.splice(rnd[i] % pool.length, 1)[0], rev: (rnd[i+3] % 100) < 35 });
-      }
+      for (let i = 0; i < spread; i++) drawn.push({ card: pool.splice(rnd[i] % pool.length, 1)[0], rev: (rnd[i+3] % 100) < 35 });
 
       const sizeClass = spread === 1 ? "single-big" : "triple-big";
       let cardsHtml = "", textHtml = "", shareTxt = `🔮 ${t.brand}\n\n`;
@@ -430,18 +338,7 @@
         const mKey = (d.rev ? "rev" : "up") + lang[0].toUpperCase() + lang.slice(1);
         const meaning = d.card[mKey];
 
-        cardsHtml += `
-          <div class="flip-wrap ${sizeClass}" id="cw_${idx}" onclick="openZoom('${d.card.img}', '${name} (${orient})', ${d.rev})">
-            <div class="flip-inner">
-              <div class="card-face card-back">🔮</div>
-              <div class="card-face card-front">
-                <div class="card-top-bar">${pos}</div>
-                <div class="card-art-wrap"><img src="${d.card.img}" class="card-art ${d.rev ? 'rev' : ''}" alt="${name}" loading="eager" /></div>
-                <div class="card-bottom-bar"><div class="c-name">${name}</div><div class="c-orient">${orient}</div></div>
-              </div>
-            </div>
-          </div>`;
-
+        cardsHtml += `<div class="flip-wrap ${sizeClass}" id="cw_${idx}" onclick="openZoom('${d.card.img}','${name} (${orient})',${d.rev})"><div class="flip-inner"><div class="card-face card-back">🔮</div><div class="card-face card-front"><div class="card-top-bar">${pos}</div><div class="card-art-wrap"><img src="${d.card.img}" class="card-art ${d.rev?'rev':''}" /></div><div class="card-bottom-bar"><div class="c-name">${name}</div><div class="c-orient">${orient}</div></div></div></div></div>`;
         textHtml += `<div class="r-item"><b style="color:var(--gold);">${pos}: ${name} (${orient})</b><br>${CTX[topic][lang]} <b>${meaning}</b>.</div>`;
         shareTxt += `• ${pos}: ${name} (${orient}) — ${meaning}\n`;
       });
@@ -453,11 +350,7 @@
       document.getElementById("cardsStage").innerHTML = cardsHtml;
       document.getElementById("readingBox").innerHTML = textHtml;
       document.getElementById("resultCard").style.display = "block";
-
-      drawn.forEach((_, idx) => setTimeout(() => {
-        const el = document.getElementById("cw_" + idx);
-        if (el) el.classList.add("flipped");
-      }, 220 * (idx + 1)));
+      drawn.forEach((_, idx) => setTimeout(() => document.getElementById("cw_" + idx)?.classList.add("flipped"), 220 * (idx + 1)));
 
       state.totalReadings = (state.totalReadings || 0) + 1;
       renderAdmin();
@@ -468,59 +361,39 @@
       const url = "https://" + "t.me" + "/share/url?url=" + encodeURIComponent(getPersonalRefLink()) + "&text=" + encodeURIComponent(lastShare);
       window.Telegram?.WebApp?.openTelegramLink ? window.Telegram.WebApp.openTelegramLink(url) : window.open(url, "_blank");
     }
-
     function shareBotLink() {
       const url = "https://" + "t.me" + "/share/url?url=" + encodeURIComponent(getPersonalRefLink()) + "&text=" + encodeURIComponent("🔮 Узнай свою карту дня в Таро 78!");
       window.Telegram?.WebApp?.openTelegramLink ? window.Telegram.WebApp.openTelegramLink(url) : window.open(url, "_blank");
     }
-
-    function copyRefLink() {
-      const link = getPersonalRefLink();
-      navigator.clipboard?.writeText(link);
-      alert("📋 Referral Link Copied:\n" + link);
-    }
-
+    function copyRefLink() { navigator.clipboard?.writeText(getPersonalRefLink()); alert("📋 Copied:\n" + getPersonalRefLink()); }
     function switchView(id) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.getElementById(id).classList.add("active");
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.target === id));
     }
 
-    // Gerçek Telegram Kullanıcı ID Kaydı & Referans Ödül Kontrolü
     async function initTelegramUserAndReferrals() {
       try {
         const tg = window.Telegram?.WebApp;
         if (tg) { tg.expand(); tg.ready(); }
-
         const u = tg?.initDataUnsafe?.user;
-        const urlParams = new URLSearchParams(window.location.search);
+        const p = new URLSearchParams(window.location.search);
 
         if (u && u.id) {
           currentUser.id = String(u.id);
           currentUser.username = u.username ? "@" + u.username : "";
           currentUser.firstName = u.first_name || "User";
-          if ((u.username || "").toLowerCase() === ADMIN_USERNAME.toLowerCase()) {
-            document.getElementById("adminBtn").style.display = "inline-block";
-          }
+          if ((u.username || "").toLowerCase() === ADMIN_USERNAME.toLowerCase()) document.getElementById("adminBtn").style.display = "inline-block";
           const lc = u.language_code || "";
           if (lc.startsWith("tr")) lang = "tr"; else if (lc.startsWith("en")) lang = "en";
           applyLang();
         }
+        if ((p.get("admin") || "").toLowerCase() === ADMIN_USERNAME.toLowerCase()) document.getElementById("adminBtn").style.display = "inline-block";
 
-        if ((urlParams.get("admin") || "").toLowerCase() === ADMIN_USERNAME.toLowerCase()) {
-          document.getElementById("adminBtn").style.display = "inline-block";
-        }
+        const sp = (tg?.initDataUnsafe?.start_param || p.get("startapp") || "").trim();
+        const inviterId = sp.startsWith("ref_") ? sp.replace("ref_", "").replace(/\D/g, "") : "";
 
-        // Start Parametresinden Referans ID Yakala (ref_123456789)
-        const startParam = (tg?.initDataUnsafe?.start_param || urlParams.get("startapp") || "").trim();
-        let inviterId = "";
-        if (startParam.startsWith("ref_")) {
-          inviterId = startParam.replace("ref_", "").replace(/\D/g, "");
-        }
-
-        // Firebase verilerini çek
-        const res = await fetch(DB_BASE + ".json");
-        const data = await res.json();
+        const data = await (await fetch(DB_BASE + ".json")).json();
         if (data) {
           if (data.usdtAddress) state.usdtAddress = data.usdtAddress;
           if (data.totalReadings) state.totalReadings = data.totalReadings;
@@ -529,41 +402,21 @@
         }
 
         if (currentUser.id !== "guest") {
-          const existing = state.users[currentUser.id];
-          if (!existing) {
-            // İlk kez giren gerçek Telegram kullanıcısını kaydet
-            const newUserObj = {
-              id: currentUser.id,
-              username: currentUser.username,
-              firstName: currentUser.firstName,
-              refCount: 0,
-              isVip: false,
-              referredBy: (inviterId && inviterId !== currentUser.id) ? inviterId : "",
-              joinedAt: new Date().toLocaleString()
-            };
-            state.users[currentUser.id] = newUserObj;
-            currentUser = Object.assign(currentUser, newUserObj);
+          const ex = state.users[currentUser.id];
+          if (!ex) {
+            const nu = { id: currentUser.id, username: currentUser.username, firstName: currentUser.firstName, refCount: 0, isVip: false, referredBy: (inviterId && inviterId !== currentUser.id) ? inviterId : "", joinedAt: new Date().toLocaleString() };
+            state.users[currentUser.id] = nu;
+            currentUser = Object.assign(currentUser, nu);
+            await fetch(`${DB_BASE}/users/${currentUser.id}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(nu) });
 
-            await fetch(`${DB_BASE}/users/${currentUser.id}.json`, {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(newUserObj)
-            });
-
-            // Davet eden gerçek kullanıcı varsa sayacını +1 artır (3 olunca otomatik VIP yap)
             if (inviterId && inviterId !== currentUser.id && state.users[inviterId]) {
-              const inviter = state.users[inviterId];
-              inviter.refCount = (Number(inviter.refCount) || 0) + 1;
-              if (inviter.refCount >= 3) inviter.isVip = true;
-
-              await fetch(`${DB_BASE}/users/${inviterId}.json`, {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ refCount: inviter.refCount, isVip: inviter.isVip })
-              });
+              const inv = state.users[inviterId];
+              inv.refCount = (Number(inv.refCount) || 0) + 1;
+              if (inv.refCount >= 3) inv.isVip = true;
+              await fetch(`${DB_BASE}/users/${inviterId}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ refCount: inv.refCount, isVip: inv.isVip }) });
             }
           } else {
-            currentUser = Object.assign(currentUser, existing);
+            currentUser = Object.assign(currentUser, ex);
             if ((Number(currentUser.refCount) || 0) >= 3 && !currentUser.isVip) {
               currentUser.isVip = true;
               await fetch(`${DB_BASE}/users/${currentUser.id}/isVip.json`, { method: "PUT", body: "true" });
@@ -571,28 +424,26 @@
           }
         }
       } catch (e) {}
-
       updateUserUI();
       renderAdmin();
     }
 
     function updateUserUI() {
       document.getElementById("myTgIdDisplay").textContent = currentUser.id;
-      const count = Number(currentUser.refCount) || 0;
-      document.getElementById("myRefCount").textContent = count;
-      document.getElementById("refProgressFill").style.width = Math.min(100, (count / 3) * 100) + "%";
+      const cnt = Number(currentUser.refCount) || 0;
+      document.getElementById("myRefCount").textContent = cnt;
+      document.getElementById("refProgressFill").style.width = Math.min(100, (cnt / 3) * 100) + "%";
       document.getElementById("myRefLinkBox").textContent = getPersonalRefLink();
       document.getElementById("vipBadge").style.display = currentUser.isVip ? "inline-block" : "none";
+      updateQuotaBadge();
     }
 
     async function grantVipToUser(uid) {
       if (!state.users[uid]) return;
-      state.users[uid].isVip = true;
-      renderAdmin();
+      state.users[uid].isVip = true; renderAdmin();
       await fetch(`${DB_BASE}/users/${uid}/isVip.json`, { method: "PUT", body: "true" }).catch(()=>{});
-      alert("✅ VIP Granted to ID: " + uid);
+      alert("✅ VIP Granted!");
     }
-
     async function saveWallet() {
       const v = document.getElementById("adminWalletInput").value.trim();
       if (!v) return;
@@ -600,23 +451,13 @@
       await fetch(DB_BASE + "/usdtAddress.json", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(v) }).catch(()=>{});
       alert("✅ Saved!");
     }
-
     function copyWallet() { navigator.clipboard?.writeText(state.usdtAddress); alert("📋 Copied: " + state.usdtAddress); }
-
     async function submitVipRequest() {
       const tx = document.getElementById("vipTxInput").value.trim();
       if (!tx) return alert("Paste TXID");
       const id = String(Date.now());
-      const req = {
-        id,
-        tgId: currentUser.id,
-        user: currentUser.username || currentUser.firstName,
-        tx,
-        date: new Date().toLocaleString()
-      };
-      state.vipRequests[id] = req;
-      document.getElementById("vipTxInput").value = "";
-      renderAdmin();
+      const req = { id, tgId: currentUser.id, user: currentUser.username || currentUser.firstName, tx, date: new Date().toLocaleString() };
+      state.vipRequests[id] = req; document.getElementById("vipTxInput").value = ""; renderAdmin();
       await fetch(DB_BASE + "/vipRequests/" + id + ".json", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(req) }).catch(()=>{});
       alert("✅ VIP Request Sent!");
     }
@@ -625,39 +466,17 @@
       document.getElementById("userWalletDisplay").textContent = state.usdtAddress;
       document.getElementById("adminWalletInput").value = state.usdtAddress.startsWith("Set ") ? "" : state.usdtAddress;
       document.getElementById("statReadings").textContent = state.totalReadings || 0;
-
-      const usersList = Object.values(state.users || {}).filter(Boolean);
-      document.getElementById("statUsers").textContent = usersList.length;
-
-      document.getElementById("adminUsersList").innerHTML = usersList.length
-        ? usersList.map(u => `
-          <div style="background:#080414;border:1px solid var(--border);padding:8px;border-radius:8px;margin-top:6px;font-size:11px;display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <b>${u.firstName || "User"}</b> ${u.username || ""} <span style="color:var(--gold);">(ID: ${u.id})</span><br>
-              <span style="color:var(--muted);">Refs: <b style="color:var(--green);">${u.refCount || 0}</b> • ${u.isVip ? "👑 VIP" : "Free"}</span>
-            </div>
-            ${!u.isVip ? `<button class="btn btn-gold btn-sm" onclick="grantVipToUser('${u.id}')">Give VIP</button>` : ""}
-          </div>
-        `).join("")
-        : "<small style='color:var(--muted);'>No users recorded yet.</small>";
-
-      const reqs = Object.values(state.vipRequests || {}).filter(Boolean);
-      document.getElementById("statVipReqs").textContent = reqs.length;
-      document.getElementById("adminVipList").innerHTML = reqs.length
-        ? reqs.map(r => `
-          <div style="background:#080414;border:1px solid var(--border);padding:8px;border-radius:8px;margin-top:6px;font-size:11px;display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <b>${r.user}</b> (ID: ${r.tgId || "-"})<br>
-              <span style="color:var(--gold);">${r.tx}</span> • <small style="color:var(--muted);">${r.date}</small>
-            </div>
-            ${r.tgId && r.tgId !== "guest" ? `<button class="btn btn-green btn-sm" onclick="grantVipToUser('${r.tgId}')">Approve</button>` : ""}
-          </div>
-        `).join("")
-        : "<small style='color:var(--muted);'>No requests yet.</small>";
+      const ul = Object.values(state.users || {}).filter(Boolean);
+      document.getElementById("statUsers").textContent = ul.length;
+      document.getElementById("adminUsersList").innerHTML = ul.map(u => `<div style="background:#080414;border:1px solid var(--border);padding:8px;border-radius:8px;margin-top:6px;font-size:11px;display:flex;justify-content:space-between;align-items:center;"><div><b>${u.firstName||"User"}</b> ${u.username||""} <span style="color:var(--gold);">(${u.id})</span><br><span style="color:var(--muted);">Refs: <b style="color:var(--green);">${u.refCount||0}</b> • ${u.isVip?"👑 VIP":"Free"}</span></div>${!u.isVip?`<button class="btn btn-gold btn-sm" onclick="grantVipToUser('${u.id}')">Give VIP</button>`:""}</div>`).join("") || "<small style='color:var(--muted);'>No users yet.</small>";
+      const rl = Object.values(state.vipRequests || {}).filter(Boolean);
+      document.getElementById("statVipReqs").textContent = rl.length;
+      document.getElementById("adminVipList").innerHTML = rl.map(r => `<div style="background:#080414;border:1px solid var(--border);padding:8px;border-radius:8px;margin-top:6px;font-size:11px;display:flex;justify-content:space-between;align-items:center;"><div><b>${r.user}</b> (${r.tgId||"-"})<br><span style="color:var(--gold);">${r.tx}</span></div>${r.tgId&&r.tgId!=="guest"?`<button class="btn btn-green btn-sm" onclick="grantVipToUser('${r.tgId}')">Approve</button>`:""}</div>`).join("") || "<small style='color:var(--muted);'>No requests yet.</small>";
     }
 
     document.addEventListener("DOMContentLoaded", () => {
       applyLang();
+      updateQuotaBadge();
       initTelegramUserAndReferrals();
       setTimeout(initTelegramUserAndReferrals, 800);
     });
